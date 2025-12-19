@@ -72,10 +72,10 @@ export default async function DashboardPage() {
 
   // Renderizar dashboard baseado no tipo de usuário
   return (
-    <div className="container mx-auto p-4">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Dashboard</h1>
-        <p className="text-gray-600">
+    <div className="container mx-auto px-3 py-2">
+      <div className="mb-3">
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">Dashboard</h1>
+        <p className="text-sm text-gray-600">
           Bem-vindo, {userProfile?.nome || user.email}!
         </p>
       </div>

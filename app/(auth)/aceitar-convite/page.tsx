@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Input from '@/components/ui/input'
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
 
-export default function AceitarConvitePage() {
+function AceitarConviteContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
@@ -220,5 +220,22 @@ export default function AceitarConvitePage() {
         </Card>
       </div>
     </div>
+  )
+}
+
+export default function AceitarConvitePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+        <Card className="w-full max-w-md">
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Carregando...</p>
+          </div>
+        </Card>
+      </div>
+    }>
+      <AceitarConviteContent />
+    </Suspense>
   )
 }

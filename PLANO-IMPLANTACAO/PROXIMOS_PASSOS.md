@@ -15,22 +15,53 @@
 10. ✅ Utilitários e helpers
 
 ### Funcionalidades Implementadas
-1. ✅ **CRUD de Contas** - Criar, editar, visualizar e excluir
+1. ✅ **CRUD de Contas** - Criar, editar, visualizar e excluir (soft delete)
 2. ✅ **Transações** - Receitas e despesas com aprovação
-3. ✅ **Parcelamento** - Dividir transações em até 240 parcelas
+3. ✅ **Parcelamento Avançado** - Dividir transações em até 240 parcelas
    - Valor mínimo: R$ 1,00 por parcela
    - Valor máximo: R$ 500.000,00 por parcela
-   - Edição individual de valores
-   - Recalculo automático
-4. ✅ **Marcar como Pago/Recebido** - Controle de pagamentos
-5. ✅ **Transferências** - Entre contas com aprovação
-6. ✅ **Categorias** - CRUD com paleta de cores
-7. ✅ **Eventos** - CRUD com vinculação de transações
-8. ✅ **Movimentações** - Log de auditoria completo
-9. ✅ **Filtros** - Por mês e ano nas transações
-10. ✅ **Soft Delete** - Exclusão lógica de registros
-11. ✅ **Perfis de Usuário** - Edição de nome e visualização
-12. ✅ **Sistema de Convites** - Via Supabase
+   - Edição individual de valores de parcelas
+   - Recalculo automático de parcelas seguintes
+   - Visualização antes de salvar
+   - Seleção de mês de início
+4. ✅ **Marcar como Pago/Recebido** - Controle completo de pagamentos
+   - Validação de data de vencimento vs data de pagamento
+   - Opção de atualizar data de vencimento ao marcar como pago
+   - Estorno de transações pagas
+   - Proteção contra exclusão de títulos baixados
+5. ✅ **Exclusão de Parcelas** - Opções flexíveis:
+   - Excluir somente esta parcela
+   - Excluir esta e as próximas
+   - Excluir todas (apenas não pagas)
+6. ✅ **Transferências** - Entre contas com aprovação e vinculação a eventos
+7. ✅ **Categorias** - CRUD completo com paleta pré-definida de 30-40 cores
+   - Organização por temperatura (quentes, neutras, frias)
+   - Seletor visual de cores
+8. ✅ **Eventos** - CRUD completo com funcionalidades avançadas
+   - Vinculação de transações e transferências
+   - Cálculo automático de saldo (receitas - despesas)
+   - Visualização de receitas e despesas por evento
+   - Status de eventos
+9. ✅ **Movimentações (Auditoria)** - Log completo de ações do sistema
+   - Rastreamento de criações, atualizações e exclusões
+   - Informações de usuário, IP e user agent
+   - Filtros por tipo de ação e entidade
+   - Dados anteriores e novos (para atualizações)
+10. ✅ **Filtros Avançados** - Por mês e ano nas transações
+    - Filtro padrão: mês e ano atual
+    - Opção "Todos os meses" e "Todos os anos"
+    - Botão para voltar ao mês atual
+11. ✅ **Soft Delete** - Exclusão lógica em todas as tabelas principais
+    - Colunas `excluido` (boolean) e `deleted_at` (timestamp)
+    - Índices otimizados para consultas
+    - Preservação de histórico
+12. ✅ **Perfis de Usuário** - Edição de nome e visualização
+    - Links para configurações (Categorias, Movimentações, Eventos)
+13. ✅ **Sistema de Convites** - Via Supabase com criação automática de perfil
+14. ✅ **Navegação Otimizada** - Mobile-first com acesso estratégico
+    - Bottom nav para funcionalidades principais
+    - Header com ícones para Movimentações e Eventos
+    - Dashboards com ações rápidas
 
 ## 📋 Próximos Passos Imediatos
 
@@ -90,7 +121,8 @@ Você precisa criar os ícones do PWA. Opções:
 ## 🎯 Próximas Funcionalidades a Implementar
 
 ### Fase 1: Melhorias nas Transações
-- [ ] Busca e filtros avançados
+- [x] ✅ Filtros por mês e ano
+- [ ] Busca por descrição/categoria
 - [ ] Paginação em listagens
 - [ ] Ordenação personalizada
 - [ ] Exportação para Excel/PDF
@@ -211,12 +243,13 @@ npm install @supabase/ssr
 
 ## 📚 Documentação do Projeto
 
-Consulte os arquivos em `docs/`:
+Consulte os arquivos em `PLANO-IMPLANTACAO/`:
 - `RESUMO_IMPLEMENTACAO.md` - Resumo do que foi implementado
 - `RESUMO_DASHBOARDS.md` - Detalhes dos dashboards
-- `GUIA_CONVITES_SUPABASE.md` - Como usar convites
-- `GUIA_STORAGE_RLS.md` - Configurar storage
-- `SOLUCAO_DEFINITIVA_PGRST106.md` - Solução para erros PGRST106
+- `STATUS_IMPLEMENTACAO.md` - Status atual do projeto
+- `CHECKLIST_IMPLEMENTACAO.md` - Checklist completo
+- `PLANO_DESENVOLVIMENTO.md` - Plano de desenvolvimento
+- `ESTRUTURA_DETALHADA.md` - Estrutura detalhada do projeto
 
 ---
 

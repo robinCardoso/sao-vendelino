@@ -198,42 +198,42 @@ export default function CategoriasPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="text-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Carregando categorias...</p>
+      <div className="container mx-auto px-3 py-2">
+        <div className="text-center py-6">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600 mx-auto mb-3"></div>
+          <p className="text-xs text-gray-600">Carregando categorias...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-4xl">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Categorias</h1>
+    <div className="container mx-auto px-3 py-2 max-w-4xl">
+      <div className="flex justify-between items-center mb-3">
+        <h1 className="text-lg font-bold text-gray-900">Categorias</h1>
         {!showCreateForm && !editingId && (
           <Button
             variant="primary"
             onClick={() => setShowCreateForm(true)}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 text-xs"
           >
-            <Plus size={20} />
+            <Plus size={16} />
             Nova Categoria
           </Button>
         )}
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded mb-3 text-xs">
           {error}
         </div>
       )}
 
       {showCreateForm && (
-        <Card className="mb-6">
-          <div className="space-y-4">
+        <Card className="mb-3">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Criar Nova Categoria</h2>
+              <h2 className="text-sm font-semibold">Criar Nova Categoria</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -296,13 +296,13 @@ export default function CategoriasPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {categorias
           .filter(cat => cat.ativa)
           .map((categoria) => (
             <Card key={categoria.id}>
               {editingId === categoria.id ? (
-                <div className="space-y-4">
+                <div className="space-y-2.5">
                   <Input
                     label="Nome"
                     type="text"
@@ -347,22 +347,22 @@ export default function CategoriasPage() {
                 </div>
               ) : (
                 <>
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3 flex-1">
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
                       <div
-                        className="w-6 h-6 rounded-full border border-gray-300"
+                        className="w-5 h-5 rounded-full border border-gray-300 flex-shrink-0"
                         style={{ backgroundColor: categoria.cor }}
                       />
-                      <h3 className="font-semibold text-gray-900">{categoria.nome}</h3>
+                      <h3 className="font-semibold text-xs text-gray-900 truncate">{categoria.nome}</h3>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 flex-shrink-0 ml-2">
                       <button
                         type="button"
                         onClick={() => startEdit(categoria)}
                         className="p-1 text-gray-500 hover:text-blue-600"
                         title="Editar"
                       >
-                        <Edit2 size={16} />
+                        <Edit2 size={14} />
                       </button>
                       <button
                         type="button"
@@ -370,15 +370,15 @@ export default function CategoriasPage() {
                         className="p-1 text-gray-500 hover:text-red-600"
                         title="Excluir"
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={14} />
                       </button>
                     </div>
                   </div>
                   {categoria.descricao && (
-                    <p className="text-sm text-gray-600 mb-2">{categoria.descricao}</p>
+                    <p className="text-[10px] text-gray-600 mb-1.5 line-clamp-2">{categoria.descricao}</p>
                   )}
-                  <div className="text-xs text-gray-500">
-                    Cor: <code className="bg-gray-100 px-1 rounded">{categoria.cor}</code>
+                  <div className="text-[10px] text-gray-500">
+                    Cor: <code className="bg-gray-100 px-1 rounded text-[10px]">{categoria.cor}</code>
                   </div>
                 </>
               )}
@@ -388,8 +388,8 @@ export default function CategoriasPage() {
 
       {categorias.filter(cat => cat.ativa).length === 0 && (
         <Card>
-          <div className="text-center py-8">
-            <p className="text-gray-600 mb-4">Nenhuma categoria cadastrada</p>
+          <div className="text-center py-6">
+            <p className="text-xs text-gray-600 mb-3">Nenhuma categoria cadastrada</p>
             <Button
               variant="primary"
               onClick={() => setShowCreateForm(true)}

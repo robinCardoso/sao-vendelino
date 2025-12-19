@@ -89,6 +89,8 @@ export interface Categoria {
 export type MovimentacaoTipoAcao = 'criar' | 'atualizar' | 'excluir' | 'aprovar' | 'rejeitar'
 export type MovimentacaoEntidadeTipo = 'conta' | 'transacao' | 'transferencia' | 'categoria' | 'documento' | 'fechamento' | 'evento'
 export type EventoStatus = 'planejamento' | 'em_andamento' | 'concluido' | 'cancelado'
+export type DocumentoTipo = 'ata' | 'alvara' | 'seguro' | 'contrato' | 'outros'
+export type DocumentoTipoArquivo = 'pdf' | 'imagem'
 
 export interface Movimentacao {
   id: string
@@ -106,6 +108,28 @@ export interface Movimentacao {
   created_at: string
   // Relacionamentos
   user?: {
+    email?: string
+    nome?: string
+  }
+}
+
+export interface Documento {
+  id: string
+  nome: string
+  tipo: DocumentoTipoArquivo
+  tipo_documento: DocumentoTipo
+  arquivo_url: string
+  categoria?: string
+  conta_id?: string | null
+  transacao_id?: string | null
+  tamanho?: number | null
+  mime_type?: string | null
+  uploaded_by: string
+  excluido?: boolean
+  deleted_at?: string | null
+  created_at: string
+  // Relacionamentos
+  uploaded_by_user?: {
     email?: string
     nome?: string
   }

@@ -114,22 +114,22 @@ export default function TransacoesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-3 py-2">
         {/* Header - Mobile First */}
-        <div className="mb-4">
-          <h1 className="text-xl font-bold text-gray-900 mb-1">Transações</h1>
-          <p className="text-xs text-gray-500">
+        <div className="mb-3">
+          <h1 className="text-base font-bold text-gray-900 mb-0.5">Transações</h1>
+          <p className="text-[10px] text-gray-500">
             Gerencie receitas e despesas
           </p>
         </div>
 
         {/* Filtros */}
-        <Card className="mb-4 p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Filter size={18} className="text-gray-500" />
-            <h2 className="text-sm font-semibold text-gray-700">Filtros</h2>
+        <Card className="mb-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Filter size={14} className="text-gray-500" />
+            <h2 className="text-[10px] font-semibold text-gray-700">Filtros</h2>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <Select
               label="Mês"
               value={mesSelecionado}
@@ -150,13 +150,13 @@ export default function TransacoesPage() {
             />
           </div>
           {!isMesAtual() && (
-            <div className="mt-3">
+            <div className="mt-2">
               <Button
                 variant="secondary"
                 onClick={resetarFiltro}
-                className="w-full text-sm py-2 flex items-center justify-center gap-2"
+                className="w-full text-xs py-1.5 flex items-center justify-center gap-1.5"
               >
-                <Calendar size={16} />
+                <Calendar size={14} />
                 Voltar para mês atual
               </Button>
             </div>
@@ -164,7 +164,7 @@ export default function TransacoesPage() {
         </Card>
 
         {/* Botões de ação - Stack em mobile, row em desktop */}
-        <div className="flex flex-col sm:flex-row gap-2 mb-6">
+        <div className="flex flex-col sm:flex-row gap-2 mb-3">
           <Link href="/categorias" className="w-full sm:w-auto">
             <Button 
               variant="secondary" 
@@ -191,11 +191,11 @@ export default function TransacoesPage() {
         {loading ? (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-            <p className="text-gray-600 text-sm">Carregando transações...</p>
+            <p className="text-gray-600 text-xs">Carregando transações...</p>
           </div>
         ) : transacoes.length === 0 ? (
           <div className="text-center py-12 px-4">
-            <p className="text-gray-500 mb-4 text-sm">
+            <p className="text-gray-500 mb-4 text-xs">
               {mesSelecionado && anoSelecionado ? (
                 <>Nenhuma transação encontrada para {meses.find(m => m.value === mesSelecionado)?.label} de {anoSelecionado}</>
               ) : anoSelecionado ? (
@@ -212,7 +212,7 @@ export default function TransacoesPage() {
           </div>
         ) : (
           <>
-            <div className="mb-3 text-sm text-gray-600">
+            <div className="mb-3 text-xs text-gray-600">
               <p>
                 Mostrando {transacoes.length} {transacoes.length === 1 ? 'transação' : 'transações'}
                 {mesSelecionado && anoSelecionado && (
@@ -223,7 +223,7 @@ export default function TransacoesPage() {
                 )}
               </p>
             </div>
-            <div className="space-y-2 sm:space-y-3">
+            <div className="space-y-1.5 sm:space-y-2">
               {transacoes.map((transacao) => (
                 <TransacaoCard
                   key={transacao.id}

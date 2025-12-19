@@ -46,11 +46,13 @@ export async function getEventos(filters?: {
         .rpc('calcular_saldo_evento', { p_evento_id: evento.id })
         .single()
 
+      const saldoResult = saldoData as { receitas_total?: number; despesas_total?: number; saldo?: number } | null
+
       return {
         ...evento,
-        receitas_total: saldoData?.receitas_total || 0,
-        despesas_total: saldoData?.despesas_total || 0,
-        saldo: saldoData?.saldo || 0,
+        receitas_total: saldoResult?.receitas_total || 0,
+        despesas_total: saldoResult?.despesas_total || 0,
+        saldo: saldoResult?.saldo || 0,
       } as Evento
     })
   )
@@ -83,11 +85,13 @@ export async function getEventoById(id: string) {
     .rpc('calcular_saldo_evento', { p_evento_id: id })
     .single()
 
+  const saldoResult = saldoData as { receitas_total?: number; despesas_total?: number; saldo?: number } | null
+
   return {
     ...data,
-    receitas_total: saldoData?.receitas_total || 0,
-    despesas_total: saldoData?.despesas_total || 0,
-    saldo: saldoData?.saldo || 0,
+    receitas_total: saldoResult?.receitas_total || 0,
+    despesas_total: saldoResult?.despesas_total || 0,
+    saldo: saldoResult?.saldo || 0,
   } as Evento
 }
 

@@ -46,41 +46,41 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
     .limit(10)
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="mb-6">
+    <div className="container mx-auto px-3 py-2">
+      <div className="mb-3">
         <Link
           href="/contas"
-          className="inline-flex items-center text-primary-600 hover:text-primary-700 mb-4"
+          className="inline-flex items-center text-primary-600 hover:text-primary-700 mb-2 text-sm"
         >
-          <ArrowLeft size={20} className="mr-2" />
+          <ArrowLeft size={16} className="mr-1.5" />
           Voltar para Contas
         </Link>
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">{conta.nome}</h1>
-            <p className="text-gray-600 capitalize mt-1">{conta.tipo}</p>
+            <h1 className="text-lg font-bold text-gray-900">{conta.nome}</h1>
+            <p className="text-xs text-gray-600 capitalize mt-0.5">{conta.tipo}</p>
           </div>
           <Link href={`/contas/${params.id}/editar`}>
-            <Button variant="outline">
-              <Edit size={18} className="mr-2" />
+            <Button variant="outline" size="sm" className="text-xs">
+              <Edit size={14} className="mr-1.5" />
               Editar
             </Button>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-3">
         <Card>
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Saldo Atual</h3>
-          <p className="text-3xl font-bold text-green-600">
+          <h3 className="text-[10px] font-medium text-gray-500 mb-1">Saldo Atual</h3>
+          <p className="text-xl font-bold text-green-600">
             {formatCurrency(Number(conta.saldo_atual))}
           </p>
         </Card>
 
         <Card>
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Status</h3>
+          <h3 className="text-[10px] font-medium text-gray-500 mb-1">Status</h3>
           <span
-            className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${
               conta.ativa
                 ? 'bg-green-100 text-green-800'
                 : 'bg-gray-100 text-gray-800'
@@ -91,10 +91,10 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
         </Card>
 
         <Card>
-          <h3 className="text-sm font-medium text-gray-500 mb-2">
+          <h3 className="text-[10px] font-medium text-gray-500 mb-1">
             Criada em
           </h3>
-          <p className="text-lg font-semibold text-gray-900">
+          <p className="text-xs font-semibold text-gray-900">
             {formatDateBR(conta.created_at)}
           </p>
         </Card>
@@ -102,18 +102,18 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
 
       {conta.descricao && (
         <Card className="mb-6">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Descrição</h3>
-          <p className="text-gray-900">{conta.descricao}</p>
+          <h3 className="text-xs font-medium text-gray-500 mb-2">Descrição</h3>
+          <p className="text-xs text-gray-900">{conta.descricao}</p>
         </Card>
       )}
 
       <Card>
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-base font-bold text-gray-900">
             Transações Recentes
           </h2>
           <Link href={`/transacoes?conta=${params.id}`}>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="text-xs">
               Ver Todas
             </Button>
           </Link>
@@ -127,17 +127,17 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
                 className="flex justify-between items-center p-4 bg-gray-50 rounded-lg"
               >
                 <div>
-                  <p className="font-medium text-gray-900">
+                  <p className="font-medium text-xs text-gray-900">
                     {transacao.descricao || 'Sem descrição'}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-[10px] text-gray-500">
                     {formatDateBR(transacao.data_transacao)} •{' '}
                     <span className="capitalize">{transacao.tipo}</span>
                   </p>
                 </div>
                 <div className="text-right">
                   <p
-                    className={`font-bold ${
+                    className={`text-xs font-bold ${
                       transacao.tipo === 'receita'
                         ? 'text-green-600'
                         : 'text-red-600'
@@ -147,7 +147,7 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
                     {formatCurrency(Number(transacao.valor))}
                   </p>
                   <span
-                    className={`text-xs px-2 py-1 rounded ${
+                    className={`text-[10px] px-2 py-1 rounded ${
                       transacao.status === 'aprovado'
                         ? 'bg-green-100 text-green-800'
                         : transacao.status === 'pendente'
@@ -163,8 +163,8 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
           </div>
         ) : (
           <div className="text-center py-8 text-gray-500">
-            <p>Nenhuma transação registrada ainda.</p>
-            <Link href="/transacoes/nova" className="text-primary-600 hover:underline mt-2 inline-block">
+            <p className="text-xs">Nenhuma transação registrada ainda.</p>
+            <Link href="/transacoes/nova" className="text-primary-600 hover:underline mt-2 inline-block text-xs">
               Criar primeira transação
             </Link>
           </div>

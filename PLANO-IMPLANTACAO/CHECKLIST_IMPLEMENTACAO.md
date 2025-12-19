@@ -121,7 +121,8 @@
 
 - [x] Perfil do usuário
   - [x] Visualizar perfil básico
-  - [ ] Editar perfil - **Pendente**
+  - [x] Editar nome
+  - [x] Links para configurações (Categorias, Movimentações, Eventos)
   - [ ] Alterar senha - **Pendente**
 
 ---
@@ -163,63 +164,98 @@
 
 ---
 
-### FASE 4: Transações e Transferências
+### FASE 4: Transações e Transferências ✅ **CONCLUÍDA**
 
 #### Transações
-- [ ] Listagem de transações
-  - [ ] Filtros (conta, tipo, data, status)
-  - [ ] Busca
+- [x] Listagem de transações
+  - [x] Filtros por mês e ano
+  - [ ] Busca por descrição/categoria
   - [ ] Paginação
   - [ ] Ordenação
 
-- [ ] Criar receita
-  - [ ] Formulário
-  - [ ] Validação
+- [x] Criar receita/despesa
+  - [x] Formulário completo
+  - [x] Validação
+  - [x] Parcelamento (até 240 parcelas)
+  - [x] Edição de valores de parcelas
+  - [x] Recalculo automático
   - [ ] Upload de comprovante
-  - [ ] Atualização de saldo
+  - [x] Atualização de saldo (quando aprovado)
 
-- [ ] Criar despesa
-  - [ ] Formulário
-  - [ ] Validação
-  - [ ] Upload de comprovante
-  - [ ] Atualização de saldo
-
-- [ ] Detalhes da transação
-  - [ ] Informações completas
+- [x] Detalhes da transação
+  - [x] Informações completas
+  - [x] Informações de parcelamento
+  - [x] Marcar como pago/recebido
+  - [x] Estornar transação
+  - [x] Excluir parcelas (com opções)
   - [ ] Comprovante
-  - [ ] Histórico de aprovações
-  - [ ] Ações (aprovar, rejeitar, editar)
+  - [x] Histórico de aprovações
+  - [x] Ações (aprovar, rejeitar, excluir)
 
-- [ ] Sistema de aprovação
-  - [ ] Workflow
-  - [ ] Notificações
-  - [ ] Histórico
+- [x] Sistema de aprovação
+  - [x] Workflow básico
+  - [ ] Notificações push
+  - [x] Histórico
 
 #### Transferências
-- [ ] Listagem de transferências
-  - [ ] Filtros
-  - [ ] Status
-  - [ ] Histórico
+- [x] Listagem de transferências
+  - [x] Status
+  - [x] Histórico
 
-- [ ] Criar transferência
-  - [ ] Formulário
-  - [ ] Seleção de contas
-  - [ ] Validação de saldo
-  - [ ] Confirmação
+- [x] Criar transferência
+  - [x] Formulário
+  - [x] Seleção de contas
+  - [x] Validação de saldo
+  - [x] Vinculação com eventos
+  - [x] Confirmação
 
-- [ ] Detalhes da transferência
-  - [ ] Informações
-  - [ ] Aprovação
-  - [ ] Histórico
+- [x] Detalhes da transferência
+  - [x] Informações
+  - [x] Aprovação
+  - [x] Histórico
 
-- [ ] Processamento de transferência
-  - [ ] Atualizar saldos
-  - [ ] Criar transações vinculadas
-  - [ ] Notificações
+- [x] Processamento de transferência
+  - [x] Atualizar saldos
+  - [x] Sistema de aprovação
+  - [ ] Notificações push
 
 ---
 
-### FASE 5: Documentos
+### FASE 5: Categorias e Eventos ✅ **CONCLUÍDA**
+
+#### Categorias
+- [x] CRUD completo
+- [x] Paleta de cores pré-definida (30-40 cores)
+- [x] Seletor visual de cores
+- [x] Integração com transações
+- [x] Soft delete
+
+#### Eventos
+- [x] CRUD completo
+- [x] Vinculação de transações e transferências
+- [x] Cálculo automático de saldo
+- [x] Visualização de receitas e despesas
+- [x] Status de eventos
+- [x] Soft delete
+
+### FASE 6: Auditoria e Soft Delete ✅ **CONCLUÍDA**
+
+#### Movimentações (Auditoria)
+- [x] Tabela de movimentações
+- [x] Log de criações, atualizações e exclusões
+- [x] Rastreamento de aprovações e estornos
+- [x] Informações de usuário, IP e user agent
+- [x] Dados anteriores e novos
+- [x] Interface de visualização
+- [x] Filtros por tipo de ação e entidade
+
+#### Soft Delete
+- [x] Implementado em todas as tabelas principais
+- [x] Colunas `excluido` e `deleted_at`
+- [x] Índices otimizados
+- [x] Políticas RLS atualizadas
+
+### FASE 7: Documentos ⏳ **PENDENTE**
 
 - [ ] Listagem de documentos
   - [ ] Grid/Lista

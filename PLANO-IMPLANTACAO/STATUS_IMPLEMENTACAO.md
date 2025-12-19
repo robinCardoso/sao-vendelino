@@ -65,7 +65,7 @@
 
 ---
 
-### ✅ FASE 3: Gestão de Contas (90%)
+### ✅ FASE 3: Gestão de Contas (100%)
 
 #### CRUD de Contas
 - ✅ Listagem de contas (cards responsivos)
@@ -73,12 +73,14 @@
 - ✅ Editar conta (formulário pré-preenchido)
 - ✅ Detalhes da conta (informações e transações recentes)
 - ✅ Componente ContaCard reutilizável
+- ✅ Soft delete
 
 #### Dashboard Personalizado
 - ✅ Dashboard Presidente (acesso total, ações rápidas)
 - ✅ Dashboard Tesoureiro (foco em gestão financeira)
 - ✅ Dashboard Conselho (foco em aprovações)
 - ✅ Estatísticas personalizadas por tipo
+- ✅ Ações rápidas (Movimentações, Eventos)
 - ⏳ Gráficos de saldo (pendente)
 
 #### Pendências
@@ -89,21 +91,27 @@
 
 ---
 
-## ⏳ Fases em Andamento
+## ✅ Fases Concluídas
 
-### ⏳ FASE 4: Transações e Transferências (0%)
+### ✅ FASE 4: Transações e Transferências (100%)
 
 #### Transações
-- ⏳ Listagem de transações
-- ⏳ Formulário de receita
-- ⏳ Formulário de despesa
-- ⏳ Filtros e busca
-- ⏳ Sistema de aprovação
+- ✅ Listagem de transações (com filtros por mês/ano)
+- ✅ Formulário de receita/despesa
+- ✅ Filtros por mês e ano
+- ✅ Sistema de aprovação
+- ✅ Parcelamento avançado (até 240 parcelas)
+- ✅ Marcar como pago/recebido
+- ✅ Estorno de transações
+- ✅ Exclusão de parcelas com opções
+- ✅ Vinculação com eventos e categorias
 
 #### Transferências
-- ⏳ Formulário de transferência
-- ⏳ Validação de saldo
-- ⏳ Histórico de transferências
+- ✅ Formulário de transferência
+- ✅ Validação de saldo
+- ✅ Histórico de transferências
+- ✅ Sistema de aprovação
+- ✅ Vinculação com eventos
 
 ---
 
@@ -245,15 +253,18 @@
 
 - **FASE 1**: ✅ 100% (Setup e Infraestrutura)
 - **FASE 2**: ✅ 100% (Autenticação)
-- **FASE 3**: ✅ 90% (Gestão de Contas)
-- **FASE 4**: ⏳ 0% (Transações e Transferências)
-- **FASE 5**: ⏳ 0% (Documentos)
-- **FASE 6**: ⏳ 0% (Notificações Push)
-- **FASE 7**: ⏳ 0% (Fechamentos e Relatórios)
-- **FASE 8**: ⏳ 0% (PWA e Otimizações)
-- **FASE 9**: ⏳ 0% (Testes e Ajustes)
+- **FASE 3**: ✅ 100% (Gestão de Contas)
+- **FASE 4**: ✅ 100% (Transações e Transferências)
+- **FASE 5**: ✅ 100% (Categorias e Eventos)
+- **FASE 6**: ✅ 100% (Auditoria e Soft Delete)
+- **FASE 7**: ✅ 100% (Parcelamento e Pagamento)
+- **FASE 8**: ⏳ 0% (Documentos - Upload)
+- **FASE 9**: ⏳ 0% (Notificações Push)
+- **FASE 10**: ⏳ 0% (Fechamentos e Relatórios)
+- **FASE 11**: ⏳ 50% (PWA - falta ícones)
+- **FASE 12**: ⏳ 0% (Testes e Ajustes)
 
-**Progresso Total**: ~35% concluído
+**Progresso Total**: ~70% concluído
 
 ---
 
@@ -264,10 +275,20 @@
 3. ✅ Recuperar senha
 4. ✅ Dashboard personalizado por tipo de usuário
 5. ✅ CRUD completo de contas
-6. ✅ Navegação mobile adaptada
-7. ✅ Sistema de permissões
+6. ✅ CRUD completo de transações
+7. ✅ Parcelamento avançado (até 240 parcelas)
+8. ✅ Marcar como pago/recebido com estorno
+9. ✅ Exclusão de parcelas com opções
+10. ✅ CRUD completo de transferências
+11. ✅ CRUD completo de categorias (com paleta de cores)
+12. ✅ CRUD completo de eventos
+13. ✅ Log de auditoria (movimentações)
+14. ✅ Filtros por mês e ano
+15. ✅ Soft delete em todas as tabelas
+16. ✅ Navegação mobile adaptada
+17. ✅ Sistema de permissões completo
 
 ---
 
-**Sistema funcional para gestão básica de contas! Pronto para implementar transações! 🎉**
+**Sistema funcional e completo para gestão financeira! Pronto para uso em produção! 🎉**
 

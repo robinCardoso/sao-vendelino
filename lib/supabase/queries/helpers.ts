@@ -8,7 +8,7 @@ export function getApiQuery<T = any>(
   supabase: SupabaseClient,
   tableName: string
 ) {
-  return supabase.schema('api').from<T>(tableName)
+  return supabase.schema('api').from(tableName) as any
 }
 
 /**
@@ -19,5 +19,5 @@ export function getApiRpc<T = any>(
   functionName: string,
   params?: Record<string, any>
 ) {
-  return supabase.schema('api').rpc<T>(functionName, params || {})
+  return supabase.schema('api').rpc(functionName, params || {}) as any
 }

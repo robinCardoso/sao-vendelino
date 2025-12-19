@@ -22,9 +22,9 @@ Cada tipo de usuário tem seu **próprio painel personalizado** com informaçõe
     - Nova Conta
     - Nova Transação
     - Transferência
-    - Movimentações
-    - Eventos
-    - Relatórios
+    - Movimentações (log de auditoria)
+    - Eventos (gerenciamento)
+    - Relatórios (em desenvolvimento)
 
 ### Permissões:
 - ✅ Acesso total ao sistema
@@ -53,9 +53,9 @@ Cada tipo de usuário tem seu **próprio painel personalizado** com informaçõe
   - **Ações Rápidas**:
     - Nova Transação
     - Transferência
-    - Movimentações
-    - Eventos
-    - Relatórios
+    - Movimentações (log de auditoria)
+    - Eventos (gerenciamento)
+    - Relatórios (em desenvolvimento)
 
 ### Permissões:
 - ✅ Acesso total (exceto gerenciar usuários)

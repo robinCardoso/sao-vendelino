@@ -15,7 +15,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={cn('rounded-lg p-6', variants[variant], className)}
+        className={cn('rounded-lg p-3', variants[variant], className)}
         {...props}
       >
         {children}

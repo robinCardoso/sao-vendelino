@@ -136,19 +136,29 @@ sao-vendelino/
 - updated_at (timestamp)
 ```
 
-#### 3. **transacoes**
+#### 3. **transacoes** (com parcelamento e pagamento)
 ```sql
 - id (uuid, PK)
 - conta_id (uuid, FK -> contas.id)
-- tipo (enum: 'receita', 'despesa', 'transferencia')
+- tipo (enum: 'receita', 'despesa')
 - valor (decimal)
 - descricao (text)
 - categoria (text)
 - data_transacao (date)
+- data_vencimento (date, nullable) -- Data de vencimento da parcela
+- data_pagamento (date, nullable) -- Data em que foi pago/recebido
+- pago (boolean, default false) -- Se foi pago/recebido
+- parcela_numero (integer, nullable) -- Número da parcela (1, 2, 3...)
+- parcela_total (integer, nullable) -- Total de parcelas
+- transacao_pai_id (uuid, FK -> transacoes.id, nullable) -- ID da transação pai (parcelamento)
+- valor_original (decimal, nullable) -- Valor original antes do parcelamento
 - transferencia_id (uuid, nullable) -- Para vincular transferências
+- evento_id (uuid, FK -> eventos.id, nullable) -- Para vincular eventos
 - aprovado_por (uuid, FK -> users.id, nullable)
 - status (enum: 'pendente', 'aprovado', 'rejeitado')
 - created_by (uuid, FK -> users.id)
+- excluido (boolean, default false) -- Soft delete
+- deleted_at (timestamp, nullable) -- Data da exclusão
 - created_at (timestamp)
 ```
 
@@ -160,9 +170,12 @@ sao-vendelino/
 - valor (decimal)
 - descricao (text)
 - data_transferencia (date)
+- evento_id (uuid, FK -> eventos.id, nullable) -- Para vincular eventos
 - aprovado_por (uuid, FK -> users.id, nullable)
 - status (enum: 'pendente', 'aprovado', 'rejeitado')
 - created_by (uuid, FK -> users.id)
+- excluido (boolean, default false) -- Soft delete
+- deleted_at (timestamp, nullable) -- Data da exclusão
 - created_at (timestamp)
 ```
 
@@ -193,7 +206,48 @@ sao-vendelino/
 - created_at (timestamp)
 ```
 
-#### 7. **fechamentos**
+#### 7. **categorias**
+```sql
+- id (uuid, PK)
+- nome (text, NOT NULL)
+- cor (text, NOT NULL) -- Código hexadecimal da cor
+- descricao (text, nullable)
+- created_by (uuid, FK -> users.id)
+- excluido (boolean, default false) -- Soft delete
+- deleted_at (timestamp, nullable)
+- created_at (timestamp)
+```
+
+#### 8. **eventos**
+```sql
+- id (uuid, PK)
+- nome (text, NOT NULL)
+- descricao (text, nullable)
+- data_inicio (date, NOT NULL)
+- data_fim (date, nullable)
+- status (text, default 'ativo') -- 'ativo', 'concluido', 'cancelado'
+- created_by (uuid, FK -> users.id)
+- excluido (boolean, default false) -- Soft delete
+- deleted_at (timestamp, nullable)
+- created_at (timestamp)
+```
+
+#### 9. **movimentacoes** (Log de Auditoria)
+```sql
+- id (uuid, PK)
+- user_id (uuid, FK -> users.id, NOT NULL)
+- tipo_acao (text, NOT NULL) -- 'criar', 'atualizar', 'excluir', 'aprovar', 'rejeitar', 'estornar'
+- entidade_tipo (text, NOT NULL) -- 'transacao', 'transferencia', 'conta', 'categoria', 'evento'
+- entidade_id (uuid, NOT NULL)
+- descricao (text, NOT NULL)
+- dados_anteriores (jsonb, nullable) -- Dados antes da atualização
+- dados_novos (jsonb, nullable) -- Dados após a atualização
+- ip_address (text, nullable)
+- user_agent (text, nullable)
+- created_at (timestamp)
+```
+
+#### 10. **fechamentos**
 ```sql
 - id (uuid, PK)
 - conta_id (uuid, FK -> contas.id)
@@ -205,6 +259,8 @@ sao-vendelino/
 - despesas_total (decimal)
 - documento_url (text, nullable) -- PDF do fechamento
 - aprovado_por (uuid, FK -> users.id, nullable)
+- excluido (boolean, default false) -- Soft delete
+- deleted_at (timestamp, nullable)
 - created_at (timestamp)
 ```
 
@@ -305,30 +361,72 @@ USING (
 
 ---
 
-### **FASE 4: Transações e Transferências** (Semana 6-7)
+### **FASE 4: Transações e Transferências** ✅ **CONCLUÍDA**
 
 #### 4.1 Gestão de Transações
-- [ ] Formulário de receita
-- [ ] Formulário de despesa
-- [ ] Listagem de transações por conta
-- [ ] Filtros (data, tipo, status)
-- [ ] Atualização de saldo automática (trigger SQL)
+- [x] Formulário de receita/despesa (unificado)
+- [x] Listagem de transações (com filtros por mês/ano)
+- [x] Filtros por mês e ano (padrão: mês/ano atual)
+- [x] Parcelamento avançado (até 240 parcelas)
+  - [x] Edição individual de valores
+  - [x] Recalculo automático de parcelas seguintes
+  - [x] Validação de limites (min: R$ 1,00, max: R$ 500.000,00)
+- [x] Marcar como pago/recebido
+  - [x] Validação de data
+  - [x] Opção de atualizar data de vencimento
+  - [x] Estorno de transações pagas
+- [x] Exclusão de parcelas (com opções flexíveis)
+- [x] Atualização de saldo automática (trigger SQL - apenas quando aprovado)
+- [x] Vinculação com eventos e categorias
 
 #### 4.2 Sistema de Transferências
-- [ ] Formulário de transferência
-- [ ] Validação de saldo suficiente
-- [ ] Histórico de transferências
-- [ ] Atualização automática de saldos (origem e destino)
+- [x] Formulário de transferência
+- [x] Validação de saldo suficiente
+- [x] Histórico de transferências
+- [x] Atualização automática de saldos (origem e destino)
+- [x] Vinculação com eventos
 
 #### 4.3 Sistema de Aprovação
-- [ ] Workflow de aprovação
-- [ ] Notificações para aprovadores
-- [ ] Histórico de aprovações
-- [ ] Rejeição com motivo
+- [x] Workflow de aprovação básico
+- [ ] Notificações push para aprovadores
+- [x] Histórico de aprovações
+- [x] Rejeição de transações/transferências
 
 ---
 
-### **FASE 5: Gestão de Documentos** (Semana 8)
+### **FASE 5: Categorias e Eventos** ✅ **CONCLUÍDA**
+
+#### 5.1 Categorias
+- [x] CRUD completo de categorias
+- [x] Paleta de cores pré-definida (30-40 cores)
+- [x] Seletor visual de cores
+- [x] Integração com transações
+- [x] Soft delete
+
+#### 5.2 Eventos
+- [x] CRUD completo de eventos
+- [x] Vinculação de transações e transferências
+- [x] Cálculo automático de saldo (receitas - despesas)
+- [x] Visualização de receitas e despesas por evento
+- [x] Status de eventos
+- [x] Soft delete
+
+### **FASE 6: Auditoria e Soft Delete** ✅ **CONCLUÍDA**
+
+#### 6.1 Movimentações (Auditoria)
+- [x] Tabela de movimentações
+- [x] Log completo de ações (criar, atualizar, excluir, aprovar, rejeitar, estornar)
+- [x] Rastreamento de usuário, IP e user agent
+- [x] Dados anteriores e novos (para atualizações)
+- [x] Interface de visualização com filtros
+
+#### 6.2 Soft Delete
+- [x] Implementado em todas as tabelas principais
+- [x] Colunas `excluido` (boolean) e `deleted_at` (timestamp)
+- [x] Índices otimizados para consultas
+- [x] Políticas RLS atualizadas
+
+### **FASE 7: Gestão de Documentos** ⏳ **PENDENTE**
 
 #### 5.1 Upload de Arquivos
 - [ ] Upload de PDFs (Supabase Storage)
@@ -346,7 +444,7 @@ USING (
 
 ---
 
-### **FASE 6: Notificações Push** (Semana 9)
+### **FASE 8: Notificações Push** ⏳ **PENDENTE**
 
 #### 6.1 Configuração Push
 - [ ] Service Worker para notificações
@@ -363,7 +461,7 @@ USING (
 
 ---
 
-### **FASE 7: Fechamentos e Relatórios** (Semana 10)
+### **FASE 9: Fechamentos e Relatórios** ⏳ **PENDENTE**
 
 #### 7.1 Fechamentos Mensais
 - [ ] Geração automática de fechamento

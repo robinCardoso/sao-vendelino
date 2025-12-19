@@ -29,48 +29,48 @@ export default async function ContasPage() {
     .order('nome')
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Contas</h1>
+    <div className="container mx-auto px-3 py-2">
+      <div className="flex justify-between items-center mb-3">
+        <h1 className="text-lg font-bold text-gray-900">Contas</h1>
         {canCreateAccount ? (
           <Link href="/contas/nova">
-            <button className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition">
-              <Plus size={20} />
+            <button className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition text-sm">
+              <Plus size={18} />
               Nova Conta
             </button>
           </Link>
         ) : (
-          <div className="text-sm text-gray-500">
+          <div className="text-xs text-gray-500">
             Apenas Presidente e Tesoureiro podem criar contas
           </div>
         )}
       </div>
 
       {error && (
-        <Card className="mb-4 border-red-200 bg-red-50">
-          <p className="text-red-700">Erro ao carregar contas: {error.message}</p>
+        <Card className="mb-3 border-red-200 bg-red-50">
+          <p className="text-xs text-red-700">Erro ao carregar contas: {error.message}</p>
         </Card>
       )}
 
       {contas && contas.length === 0 ? (
-        <Card className="text-center py-12">
-          <p className="text-gray-600 mb-4">Nenhuma conta cadastrada ainda.</p>
+        <Card className="text-center py-6">
+          <p className="text-xs text-gray-600 mb-3">Nenhuma conta cadastrada ainda.</p>
           {canCreateAccount ? (
             <Link href="/contas/nova">
-              <button className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-lg transition">
+              <button className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-lg transition text-sm">
                 Criar Primeira Conta
               </button>
             </Link>
           ) : (
             <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg inline-block">
-              <p className="text-sm">
+              <p className="text-xs">
                 Apenas <strong>Presidente</strong> e <strong>Tesoureiro</strong> podem criar contas.
               </p>
             </div>
           )}
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
           {contas?.map((conta) => (
             <ContaCard key={conta.id} conta={conta} />
           ))}

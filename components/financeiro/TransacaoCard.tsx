@@ -79,37 +79,37 @@ export function TransacaoCard({ transacao, showConta = true }: TransacaoCardProp
       className="relative group"
     >
       <Link href={`/transacoes/${transacao.id}`} className="block">
-        <Card className="cursor-pointer hover:shadow-lg transition-all active:scale-[0.98] active:shadow-md !p-4 sm:!p-6">
-          <div className="flex justify-between items-start gap-2 sm:gap-3">
+        <Card className="cursor-pointer hover:shadow-lg transition-all active:scale-[0.98] active:shadow-md">
+          <div className="flex justify-between items-start gap-2">
             <div className="flex-1 min-w-0 pr-2">
               {showConta && transacao.contas && (
-                <p className="text-xs text-gray-500 mb-1 truncate">
+                <p className="text-[10px] text-gray-500 mb-0.5 truncate">
                   {transacao.contas.nome}
                 </p>
               )}
-              <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2 break-words">
+              <h3 className="font-semibold text-xs text-gray-900 mb-0.5 line-clamp-2 break-words">
                 {transacao.descricao || 'Sem descrição'}
               </h3>
               {transacao.categoria && (
-                <p className="text-xs text-gray-500 mb-1 truncate">
+                <p className="text-[10px] text-gray-500 mb-0.5 truncate">
                   {transacao.categoria}
                 </p>
               )}
-              <p className="text-xs text-gray-400">
+              <p className="text-[10px] text-gray-400">
                 {format(new Date(transacao.data_transacao), "dd 'de' MMM 'de' yyyy", {
                   locale: ptBR,
                 })}
               </p>
             </div>
-            <div className="flex flex-col items-end gap-1.5 sm:gap-2 flex-shrink-0">
+            <div className="flex flex-col items-end gap-1 flex-shrink-0">
               <span
-                className={`text-base font-bold whitespace-nowrap ${tipoColors[transacao.tipo] || 'text-gray-600'}`}
+                className={`text-xs font-bold whitespace-nowrap ${tipoColors[transacao.tipo] || 'text-gray-600'}`}
               >
                 {isReceita ? '+' : isDespesa ? '-' : ''}
                 {formatCurrency(Number(transacao.valor))}
               </span>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${statusColors[transacao.status]}`}
+                className={`text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${statusColors[transacao.status]}`}
               >
                 {isPendente && 'Pendente'}
                 {isAprovado && 'Aprovado'}

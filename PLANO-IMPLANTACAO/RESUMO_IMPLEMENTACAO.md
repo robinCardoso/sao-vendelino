@@ -108,16 +108,16 @@ sao-vendelino/
 │
 ├── supabase/
 │   └── migrations/
-│       ├── 20250101000000_initial_schema.sql
-│       ├── 20250111000000_migrate_to_api_schema_only.sql
-│       ├── 20250112000000_fix_user_profiles_update_policy.sql
-│       ├── 20250113000000_create_categorias_table.sql
-│       ├── 20250114000000_add_soft_delete_to_all_tables.sql
-│       ├── 20250115000000_create_movimentacoes_table.sql
-│       ├── 20250116000000_add_update_policies_transacoes.sql
-│       ├── 20250117000000_create_eventos_table.sql
-│       ├── 20250117000001_update_create_transacao_rpc.sql
-│       └── 20250118000000_add_parcelamento_e_pagamento.sql
+│       ├── 20250101000000_initial_schema.sql (Schema inicial)
+│       ├── 20250111000000_migrate_to_api_schema_only.sql (Migração para schema API)
+│       ├── 20250112000000_fix_user_profiles_update_policy.sql (Correção RLS)
+│       ├── 20250113000000_create_categorias_table.sql (Tabela de categorias)
+│       ├── 20250114000000_add_soft_delete_to_all_tables.sql (Soft delete)
+│       ├── 20250115000000_create_movimentacoes_table.sql (Log de auditoria)
+│       ├── 20250116000000_add_update_policies_transacoes.sql (Políticas UPDATE)
+│       ├── 20250117000000_create_eventos_table.sql (Tabela de eventos)
+│       ├── 20250117000001_update_create_transacao_rpc.sql (Atualização RPC)
+│       └── 20250118000000_add_parcelamento_e_pagamento.sql (Parcelamento e pagamento)
 │
 ├── public/
 │   ├── manifest.json                 ✅ Manifest PWA
@@ -164,22 +164,32 @@ sao-vendelino/
 - ✅ CRUD completo
 - ✅ Receitas e despesas
 - ✅ Sistema de aprovação
-- ✅ Filtros por mês e ano
-- ✅ **Parcelamento** (até 240 parcelas)
-  - Valor mínimo: R$ 1,00
-  - Valor máximo: R$ 500.000,00
-  - Edição individual de valores
-  - Recalculo automático
+- ✅ **Filtros por mês e ano**
+  - Filtro padrão: mês e ano atual
+  - Opções "Todos os meses" e "Todos os anos"
+  - Botão para voltar ao mês atual
+- ✅ **Parcelamento Avançado** (até 240 parcelas)
+  - Valor mínimo: R$ 1,00 por parcela
+  - Valor máximo: R$ 500.000,00 por parcela
+  - Edição individual de valores de parcelas
+  - Recalculo automático de parcelas seguintes
+  - Visualização antes de salvar
+  - Seleção de mês de início
+  - Validação de limites antes de criar
 - ✅ **Marcar como Pago/Recebido**
-  - Validação de data
-  - Estorno
-- ✅ **Exclusão de Parcelas**
-  - Excluir somente esta
+  - Validação de data de vencimento vs data de pagamento
+  - Opção de atualizar data de vencimento ao marcar como pago
+  - Estorno de transações pagas (reverte saldo)
+  - Proteção contra exclusão de títulos baixados
+- ✅ **Exclusão de Parcelas** (com opções flexíveis)
+  - Excluir somente esta parcela
   - Excluir esta e as próximas
   - Excluir todas (apenas não pagas)
-- ✅ Atualização automática de saldo
+  - Validação: não permite excluir parcelas pagas sem estornar
+- ✅ Atualização automática de saldo (apenas quando aprovado)
 - ✅ Vinculação com eventos
-- ✅ Categorias
+- ✅ Categorias com cores
+- ✅ Soft delete
 
 ### Transferências
 - ✅ CRUD completo
@@ -190,19 +200,31 @@ sao-vendelino/
 ### Categorias
 - ✅ CRUD completo
 - ✅ Paleta de cores pré-definida (30-40 cores)
+  - Organização por temperatura (quentes, neutras, frias)
+  - Seletor visual de cores em modal/popover
 - ✅ Integração com transações
+- ✅ Soft delete
 
 ### Eventos
 - ✅ CRUD completo
 - ✅ Vinculação de transações e transferências
-- ✅ Cálculo automático de saldo
-- ✅ Visualização de receitas e despesas
+- ✅ Cálculo automático de saldo (receitas - despesas)
+- ✅ Visualização de receitas e despesas por evento
+- ✅ Status de eventos
+- ✅ Soft delete
 
 ### Movimentações (Auditoria)
-- ✅ Log completo de ações
-- ✅ Filtros por tipo de ação e entidade
+- ✅ Log completo de ações do sistema
 - ✅ Rastreamento de criações, atualizações e exclusões
-- ✅ Informações de usuário e timestamp
+- ✅ Informações detalhadas:
+  - Usuário que realizou a ação
+  - Tipo de ação (criar, atualizar, excluir, aprovar, rejeitar, estornar)
+  - Entidade afetada (transação, transferência, conta, categoria, etc.)
+  - Dados anteriores e novos (para atualizações)
+  - IP address e user agent
+  - Timestamp preciso
+- ✅ Filtros por tipo de ação e entidade
+- ✅ Interface de visualização completa
 
 ### Perfil
 - ✅ Visualização de perfil
@@ -213,21 +235,30 @@ sao-vendelino/
 ### Estrutura de Dados
 - ✅ Migrações SQL completas (schema API)
 - ✅ Tabelas criadas:
-  - `api.contas`
-  - `api.transacoes`
-  - `api.transferencias`
-  - `api.categorias`
-  - `api.eventos`
-  - `api.movimentacoes`
-  - `api.documentos`
-  - `api.notificacoes`
-  - `api.fechamentos`
-  - `api.user_profiles`
-- ✅ Triggers e funções SQL
+  - `api.contas` - Contas financeiras
+  - `api.transacoes` - Transações (com parcelamento e pagamento)
+  - `api.transferencias` - Transferências entre contas
+  - `api.categorias` - Categorias com cores
+  - `api.eventos` - Eventos temporários
+  - `api.movimentacoes` - Log de auditoria completo
+  - `api.documentos` - Documentos (estrutura pronta)
+  - `api.notificacoes` - Notificações (estrutura pronta)
+  - `api.fechamentos` - Fechamentos mensais (estrutura pronta)
+  - `api.user_profiles` - Perfis de usuário
+- ✅ Triggers e funções SQL:
+  - `atualizar_saldo_conta()` - Atualiza saldo ao aprovar transação
+  - `handle_new_user()` - Cria perfil automaticamente
+  - `update_updated_at_column()` - Atualiza timestamp
+  - `criar_parcelas()` - Cria parcelas de transação
+  - `marcar_transacao_paga()` - Marca como pago e atualiza saldo
+  - `estornar_transacao()` - Estorna transação paga
+  - `atualizar_parcela_e_recalcular()` - Atualiza parcela e recalcula
+  - `excluir_parcela_unica()`, `excluir_parcelas_futuras()`, `excluir_todas_parcelas()` - Exclusão de parcelas
+  - `pode_excluir_transacao()` - Valida se pode excluir
 - ✅ RPC functions para operações complexas
-- ✅ Índices para performance
-- ✅ Políticas RLS completas
-- ✅ Soft delete em todas as tabelas
+- ✅ Índices otimizados para performance
+- ✅ Políticas RLS completas (SELECT, INSERT, UPDATE, DELETE)
+- ✅ Soft delete em todas as tabelas principais
 
 ### PWA
 - ✅ Manifest.json configurado
@@ -287,11 +318,17 @@ sao-vendelino/
 **Fase 1 - Setup e Infraestrutura: COMPLETA** ✅
 **Fase 2 - CRUD Básico: COMPLETA** ✅
 **Fase 3 - Funcionalidades Avançadas: COMPLETA** ✅
+**Fase 4 - Parcelamento e Pagamento: COMPLETA** ✅
+**Fase 5 - Auditoria e Soft Delete: COMPLETA** ✅
+**Fase 6 - Categorias e Eventos: COMPLETA** ✅
 
 O projeto está pronto para:
 - ✅ Desenvolvimento local
 - ✅ Deploy em produção
 - ✅ Uso em produção
+- ✅ Gestão financeira completa
+- ✅ Controle de parcelas e pagamentos
+- ✅ Auditoria completa de ações
 
 ---
 

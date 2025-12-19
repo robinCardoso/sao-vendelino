@@ -33,8 +33,16 @@ export default async function TransacaoDetalhesPage({
   let transacao
   try {
     transacao = await getTransacaoById(params.id)
+    if (!transacao) {
+      redirect('/transacoes')
+    }
   } catch (error) {
     console.error('Erro ao carregar transação:', error)
+    redirect('/transacoes')
+  }
+
+  // TypeScript agora sabe que transacao não é null aqui
+  if (!transacao) {
     redirect('/transacoes')
   }
 
@@ -141,12 +149,14 @@ export default async function TransacaoDetalhesPage({
             <TransacaoActions transacaoId={transacao.id} />
           )}
 
-          <MarcarComoPagoButton
-            transacaoId={transacao.id}
-            dataVencimento={transacao.data_vencimento}
-            pago={transacao.pago}
-            tipo={transacao.tipo}
-          />
+          {(transacao.tipo === 'receita' || transacao.tipo === 'despesa') && (
+            <MarcarComoPagoButton
+              transacaoId={transacao.id}
+              dataVencimento={transacao.data_vencimento}
+              pago={transacao.pago}
+              tipo={transacao.tipo}
+            />
+          )}
 
           <TransacaoDeleteButton
             transacaoId={transacao.id}

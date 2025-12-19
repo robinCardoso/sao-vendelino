@@ -6,6 +6,7 @@ import Card from '@/components/ui/card'
 import Button from '@/components/ui/button'
 import Link from 'next/link'
 import { Plus, Calendar, TrendingUp, TrendingDown, DollarSign } from 'lucide-react'
+import { Evento } from '@/types'
 
 export default async function EventosPage() {
   const supabase = await createClient()
@@ -16,7 +17,7 @@ export default async function EventosPage() {
   }
 
   // Buscar eventos
-  let eventos = []
+  let eventos: Evento[] = []
   try {
     eventos = await getEventos()
   } catch (error) {
@@ -55,19 +56,19 @@ export default async function EventosPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-3 py-2">
         {/* Header */}
-        <div className="mb-4">
-          <div className="flex justify-between items-start mb-2">
+        <div className="mb-3">
+          <div className="flex justify-between items-start mb-1.5">
             <div>
-              <h1 className="text-xl font-bold text-gray-900 mb-1">Eventos</h1>
-              <p className="text-xs text-gray-500">
+              <h1 className="text-base font-bold text-gray-900 mb-0.5">Eventos</h1>
+              <p className="text-[10px] text-gray-500">
                 Gerencie eventos e acompanhe receitas e despesas
               </p>
             </div>
             <Link href="/eventos/novo">
-              <Button variant="primary" className="text-sm py-2.5 flex items-center gap-2">
-                <Plus size={18} />
+              <Button variant="primary" size="sm" className="flex items-center gap-1.5 text-xs">
+                <Plus size={14} />
                 <span className="hidden sm:inline">Novo Evento</span>
               </Button>
             </Link>
@@ -75,75 +76,73 @@ export default async function EventosPage() {
         </div>
 
         {eventos.length === 0 ? (
-          <Card className="text-center py-12">
-            <Calendar size={48} className="mx-auto mb-4 text-gray-400" />
-            <p className="text-gray-500 mb-4">Nenhum evento cadastrado</p>
+          <Card className="text-center py-6">
+            <Calendar size={28} className="mx-auto mb-2 text-gray-400" />
+            <p className="text-xs text-gray-500 mb-3">Nenhum evento cadastrado</p>
             <Link href="/eventos/novo">
-              <Button variant="primary">
+              <Button variant="primary" size="sm">
                 Criar Primeiro Evento
               </Button>
             </Link>
           </Card>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {eventos.map((evento) => (
               <Link key={evento.id} href={`/eventos/${evento.id}`}>
                 <Card className="cursor-pointer hover:shadow-lg transition-all active:scale-[0.98]">
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                          {evento.nome}
-                        </h3>
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Calendar size={16} />
-                          <span>{formatDateBR(evento.data_evento)}</span>
-                        </div>
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-semibold text-gray-900 mb-0.5 truncate">
+                        {evento.nome}
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                        <Calendar size={12} />
+                        <span>{formatDateBR(evento.data_evento)}</span>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(evento.status)}`}>
-                        {getStatusLabel(evento.status)}
-                      </span>
+                    </div>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0 ml-2 ${getStatusColor(evento.status)}`}>
+                      {getStatusLabel(evento.status)}
+                    </span>
                     </div>
 
                     {evento.descricao && (
-                      <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                      <p className="text-[10px] text-gray-600 mb-2 line-clamp-2">
                         {evento.descricao}
                       </p>
                     )}
 
                     {/* Resumo Financeiro */}
-                    <div className="grid grid-cols-3 gap-3 pt-3 border-t">
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t">
                       <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 text-green-600 mb-1">
-                          <TrendingUp size={16} />
-                          <span className="text-xs font-medium">Receitas</span>
+                        <div className="flex items-center justify-center gap-1 text-green-600 mb-0.5">
+                          <TrendingUp size={12} />
+                          <span className="text-[10px] font-medium">Receitas</span>
                         </div>
-                        <p className="text-sm font-bold text-green-600">
+                        <p className="text-[10px] font-bold text-green-600">
                           {formatCurrency(evento.receitas_total || 0)}
                         </p>
                       </div>
                       <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 text-red-600 mb-1">
-                          <TrendingDown size={16} />
-                          <span className="text-xs font-medium">Despesas</span>
+                        <div className="flex items-center justify-center gap-1 text-red-600 mb-0.5">
+                          <TrendingDown size={12} />
+                          <span className="text-[10px] font-medium">Despesas</span>
                         </div>
-                        <p className="text-sm font-bold text-red-600">
+                        <p className="text-[10px] font-bold text-red-600">
                           {formatCurrency(evento.despesas_total || 0)}
                         </p>
                       </div>
                       <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 text-gray-600 mb-1">
-                          <DollarSign size={16} />
-                          <span className="text-xs font-medium">Saldo</span>
+                        <div className="flex items-center justify-center gap-1 text-gray-600 mb-0.5">
+                          <DollarSign size={12} />
+                          <span className="text-[10px] font-medium">Saldo</span>
                         </div>
-                        <p className={`text-sm font-bold ${
+                        <p className={`text-[10px] font-bold ${
                           (evento.saldo || 0) >= 0 ? 'text-green-600' : 'text-red-600'
                         }`}>
                           {formatCurrency(evento.saldo || 0)}
                         </p>
                       </div>
                     </div>
-                  </div>
                 </Card>
               </Link>
             ))}
