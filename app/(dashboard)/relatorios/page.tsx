@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Card from '@/components/ui/card'
-import { FileText, TrendingUp, TrendingDown, DollarSign, Database } from 'lucide-react'
+import Link from 'next/link'
+import { FileText, TrendingUp, TrendingDown, DollarSign, PieChart, BarChart3, Download, Calendar } from 'lucide-react'
 
 export default async function RelatoriosPage() {
   const supabase = await createClient()
@@ -14,48 +15,75 @@ export default async function RelatoriosPage() {
   }
 
   return (
-    <div className="container mx-auto p-4 pb-20">
-      <div className="flex items-center gap-2 mb-6">
-        <FileText className="text-primary-600" size={24} />
-        <h1 className="text-2xl font-bold text-gray-900">Relatórios</h1>
+    <div className="container mx-auto px-3 py-2">
+      <div className="flex items-center gap-2 mb-3">
+        <FileText className="text-primary-600" size={20} />
+        <h1 className="text-lg font-bold text-gray-900">Relatórios</h1>
       </div>
 
-      <Card className="p-6">
-        <div className="text-center py-12">
-          <FileText className="mx-auto text-gray-400 mb-4" size={48} />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">
-            Relatórios em Desenvolvimento
-          </h2>
-          <p className="text-gray-500 mb-4">
-            Esta funcionalidade está sendo desenvolvida e estará disponível em breve.
-          </p>
-          <div className="mt-8 space-y-4 text-left max-w-md mx-auto">
-            <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-              <TrendingUp className="text-green-600 flex-shrink-0 mt-0.5" size={20} />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+        <Link href="/relatorios/receitas-despesas" className="block">
+          <Card className="p-4 hover:shadow-lg transition-shadow cursor-pointer h-full">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <TrendingUp className="text-green-600" size={20} />
+              </div>
               <div>
-                <h3 className="font-medium text-sm text-gray-900 mb-1">
-                  Relatório de Receitas e Despesas
+                <h3 className="font-semibold text-sm text-gray-900 mb-1">
+                  Receitas e Despesas
                 </h3>
                 <p className="text-xs text-gray-500">
                   Análise detalhada de receitas e despesas por período
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-              <DollarSign className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+          </Card>
+        </Link>
+
+        <Link href="/relatorios/por-conta" className="block">
+          <Card className="p-4 hover:shadow-lg transition-shadow cursor-pointer h-full">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <DollarSign className="text-blue-600" size={20} />
+              </div>
               <div>
-                <h3 className="font-medium text-sm text-gray-900 mb-1">
-                  Relatório por Conta
+                <h3 className="font-semibold text-sm text-gray-900 mb-1">
+                  Por Conta
                 </h3>
                 <p className="text-xs text-gray-500">
                   Visualização de movimentações por conta específica
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-              <TrendingDown className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
+          </Card>
+        </Link>
+
+        <Link href="/relatorios/balanco-mensal" className="block">
+          <Card className="p-4 hover:shadow-lg transition-shadow cursor-pointer h-full">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <Calendar className="text-purple-600" size={20} />
+              </div>
               <div>
-                <h3 className="font-medium text-sm text-gray-900 mb-1">
+                <h3 className="font-semibold text-sm text-gray-900 mb-1">
+                  Balanço Mensal
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Receitas/despesas pagas e pendentes por mês
+                </p>
+              </div>
+            </div>
+          </Card>
+        </Link>
+
+        <Link href="/relatorios/graficos" className="block">
+          <Card className="p-4 hover:shadow-lg transition-shadow cursor-pointer h-full">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <BarChart3 className="text-purple-600" size={20} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm text-gray-900 mb-1">
                   Gráficos e Análises
                 </h3>
                 <p className="text-xs text-gray-500">
@@ -63,35 +91,48 @@ export default async function RelatoriosPage() {
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-              <FileText className="text-purple-600 flex-shrink-0 mt-0.5" size={20} />
+          </Card>
+        </Link>
+
+        <Link href="/relatorios/auditoria" className="block md:col-span-2">
+          <Card className="p-4 hover:shadow-lg transition-shadow cursor-pointer h-full">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-indigo-100 rounded-lg">
+                <FileText className="text-indigo-600" size={20} />
+              </div>
               <div>
-                <h3 className="font-medium text-sm text-gray-900 mb-1">
-                  Exportação
+                <h3 className="font-semibold text-sm text-gray-900 mb-1">
+                  Auditoria
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Exportar relatórios em PDF ou Excel
+                  Histórico completo de todas as ações realizadas no sistema
                 </p>
               </div>
             </div>
-            
-            <a href="/relatorios/auditoria" className="block">
-              <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                <Database className="text-indigo-600 flex-shrink-0 mt-0.5" size={20} />
-                <div>
-                  <h3 className="font-medium text-sm text-gray-900 mb-1">
-                    Auditoria
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Histórico completo de todas as ações realizadas no sistema
-                  </p>
-                </div>
-              </div>
-            </a>
-          </div>
+          </Card>
+        </Link>
+      </div>
+
+      <Card className="p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Download className="text-gray-600" size={18} />
+          <h2 className="font-semibold text-sm text-gray-900">Exportação</h2>
+        </div>
+        <p className="text-xs text-gray-500 mb-4">
+          Exporte relatórios completos em formatos compatíveis com planilhas
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-medium transition-colors">
+            Exportar PDF
+          </button>
+          <button className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-medium transition-colors">
+            Exportar Excel
+          </button>
+          <button className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-medium transition-colors">
+            Exportar CSV
+          </button>
         </div>
       </Card>
     </div>
   )
 }
-

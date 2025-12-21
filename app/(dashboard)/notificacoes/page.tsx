@@ -57,7 +57,7 @@ export default function NotificacoesPage() {
         'postgres_changes',
         {
           event: 'INSERT',
-          schema: 'public',
+          schema: 'api',
           table: 'notificacoes',
           filter: `user_id=eq.${userId}`
         },
@@ -70,7 +70,7 @@ export default function NotificacoesPage() {
         'postgres_changes',
         {
           event: 'UPDATE',
-          schema: 'public',
+          schema: 'api',
           table: 'notificacoes',
           filter: `user_id=eq.${userId}`
         },
@@ -85,7 +85,7 @@ export default function NotificacoesPage() {
         'postgres_changes',
         {
           event: 'DELETE',
-          schema: 'public',
+          schema: 'api',
           table: 'notificacoes',
           filter: `user_id=eq.${userId}`
         },
@@ -95,7 +95,7 @@ export default function NotificacoesPage() {
           )
         }
       )
-      .subscribe()
+       .subscribe()
 
     return () => {
       supabase.removeChannel(channel)
@@ -219,7 +219,7 @@ export default function NotificacoesPage() {
               onClick={handleMarkAllAsRead}
               className="flex items-center text-xs sm:text-sm text-blue-600 hover:text-blue-800"
             >
-              <CheckCircle size={14} className="mr-1 sm:size-16" />
+              <CheckCircle size={14} className="mr-1 sm:size-3.5" />
               <span className="hidden xs:inline">Marcar todas como lidas</span>
               <span className="xs:hidden">Marcar todas</span>
             </button>
@@ -230,7 +230,7 @@ export default function NotificacoesPage() {
       {filteredNotifications.length === 0 ? (
         <Card>
           <div className="text-center py-8 sm:py-12">
-            <Bell size={32} className="mx-auto text-gray-300 sm:size-48" />
+            <Bell size={32} className="mx-auto text-gray-300 sm:size-12" />
             <h3 className="mt-4 text-base sm:text-lg font-medium text-gray-900">Nenhuma notificação</h3>
             <p className="mt-1 text-gray-500 text-sm sm:text-base px-2">
               {filter === 'todas'
@@ -288,11 +288,11 @@ export default function NotificacoesPage() {
                       className="p-1 sm:p-2 text-gray-500 hover:text-green-600 rounded-full hover:bg-green-50"
                       title="Marcar como lida"
                     >
-                      <CheckCircle size={16} className="sm:size-18" />
+                      <CheckCircle size={16} className="sm:size-4.5" />
                     </button>
                   ) : (
                     <span className="p-1 sm:p-2 text-green-600" title="Lida">
-                      <CheckCircle size={16} className="sm:size-18" />
+                      <CheckCircle size={16} className="sm:size-4.5" />
                     </span>
                   )}
                   
@@ -304,7 +304,7 @@ export default function NotificacoesPage() {
                     className="p-1 sm:p-2 text-gray-500 hover:text-red-600 rounded-full hover:bg-red-50"
                     title="Excluir"
                   >
-                    <Trash2 size={16} className="sm:size-18" />
+                    <Trash2 size={16} className="sm:size-4.5" />
                   </button>
                   
                   {notification.link && (
@@ -316,7 +316,7 @@ export default function NotificacoesPage() {
                       className="p-1 sm:p-2 text-gray-500 hover:text-blue-600 rounded-full hover:bg-blue-50"
                       title="Ir para"
                     >
-                      <ExternalLink size={16} className="sm:size-18" />
+                      <ExternalLink size={16} className="sm:size-4.5" />
                     </button>
                   )}
                 </div>

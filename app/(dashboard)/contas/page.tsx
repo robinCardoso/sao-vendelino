@@ -6,6 +6,7 @@ import { ContaCard } from '@/components/financeiro/ContaCard'
 import Card from '@/components/ui/card'
 import { getCurrentUserProfile } from '@/lib/supabase/queries/user'
 import { hasPermission } from '@/lib/auth/permissions'
+import { getContasComSaldosPago } from '@/lib/supabase/queries/contas'
 
 export default async function ContasPage() {
   const supabase = await createClient()
@@ -21,12 +22,9 @@ export default async function ContasPage() {
   const profile = await getCurrentUserProfile()
   const canCreateAccount = profile && hasPermission(profile.tipo_usuario, 'manageAccounts')
 
-  // Buscar contas - tentar primeiro com schema api
-  let query = supabase.schema('api').from('contas').select('*')
-  const { data: contas, error } = await query
-    .eq('ativa', true)
-    .eq('excluido', false) // Apenas contas não excluídas
-    .order('nome')
+  // Buscar contas com saldos pagos - tentar primeiro com schema api
+  const contasComSaldos = await getContasComSaldosPago(supabase)
+  const contas = contasComSaldos || []
 
   return (
     <div className="container mx-auto px-3 py-2">
@@ -45,12 +43,6 @@ export default async function ContasPage() {
           </div>
         )}
       </div>
-
-      {error && (
-        <Card className="mb-3 border-red-200 bg-red-50">
-          <p className="text-xs text-red-700">Erro ao carregar contas: {error.message}</p>
-        </Card>
-      )}
 
       {contas && contas.length === 0 ? (
         <Card className="text-center py-6">
@@ -79,4 +71,3 @@ export default async function ContasPage() {
     </div>
   )
 }
-

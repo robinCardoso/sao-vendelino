@@ -5,12 +5,12 @@ export async function getNotifications(userId: string): Promise<Notification[]> 
   const supabase = createClient()
   
   const { data, error } = await supabase
+    .schema('api')
     .from('notificacoes')
     .select('*')
     .eq('user_id', userId)
     .eq('excluido', false)
     .order('created_at', { ascending: false })
-  
   if (error) {
     console.error('Error fetching notifications:', error)
     throw new Error('Failed to fetch notifications')
@@ -23,6 +23,7 @@ export async function getUnreadNotificationsCount(userId: string): Promise<numbe
   const supabase = createClient()
   
   const { count, error } = await supabase
+    .schema('api')
     .from('notificacoes')
     .select('*', { count: 'exact', head: true })
     .eq('user_id', userId)
@@ -41,6 +42,7 @@ export async function markNotificationAsRead(notificationId: string): Promise<vo
   const supabase = createClient()
   
   const { error } = await supabase
+    .schema('api')
     .from('notificacoes')
     .update({ lida: true })
     .eq('id', notificationId)
@@ -55,6 +57,7 @@ export async function markAllNotificationsAsRead(userId: string): Promise<void> 
   const supabase = createClient()
   
   const { error } = await supabase
+    .schema('api')
     .from('notificacoes')
     .update({ lida: true })
     .eq('user_id', userId)
@@ -70,6 +73,7 @@ export async function deleteNotification(notificationId: string): Promise<void> 
   const supabase = createClient()
   
   const { error } = await supabase
+    .schema('api')
     .from('notificacoes')
     .update({ excluido: true, deleted_at: new Date().toISOString() })
     .eq('id', notificationId)
@@ -90,6 +94,7 @@ export async function createNotification(
   const supabase = createClient()
   
   const { error } = await supabase
+    .schema('api')
     .from('notificacoes')
     .insert({
       user_id: userId,

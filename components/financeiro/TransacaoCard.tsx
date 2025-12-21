@@ -120,18 +120,18 @@ export function TransacaoCard({ transacao, showConta = true }: TransacaoCardProp
         </Card>
       </Link>
       
-      {/* Botão de exclusão - aparece no hover (desktop) ou sempre visível (mobile) */}
+      {/* Botão de exclusão - sempre visível e clicável */}
       <button
         onClick={handleDelete}
         disabled={deleting}
-        className="absolute top-1.5 right-1.5 p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-md transition-all active:scale-95 z-10 shadow-sm opacity-0 group-hover:opacity-100 md:opacity-100 sm:p-2"
+        className="absolute bottom-1.5 right-1.5 p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-md transition-all active:scale-95 z-20 shadow-sm sm:p-2"
         title="Excluir transação"
         aria-label="Excluir transação"
       >
         {deleting ? (
           <div className="w-3 h-3 border-2 border-red-600 border-t-transparent rounded-full animate-spin sm:w-4 sm:h-4"></div>
         ) : (
-          <Trash2 size={14} className="sm:size-16" />
+          <Trash2 size={14} className="sm:size-4" />
         )}
       </button>
     </div>

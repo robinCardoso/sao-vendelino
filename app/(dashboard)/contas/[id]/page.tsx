@@ -35,12 +35,13 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
     notFound()
   }
 
-  // Buscar transações recentes
+  // Buscar transações recentes - apenas transações pagas/recebidas
   const { data: transacoes } = await supabase
     .schema('api')
     .from('transacoes')
     .select('*')
     .eq('conta_id', params.id)
+    .eq('pago', true) // Apenas transações pagas/recebidas
     .eq('excluido', false) // Apenas transações não excluídas
     .order('created_at', { ascending: false })
     .limit(10)
@@ -71,7 +72,7 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-3">
         <Card>
-          <h3 className="text-[10px] font-medium text-gray-500 mb-1">Saldo Atual</h3>
+          <h3 className="text-[10px] font-medium text-gray-500 mb-1">Saldo Atual (Apenas Transações Pagas/Recebidas)</h3>
           <p className="text-xl font-bold text-green-600">
             {formatCurrency(Number(conta.saldo_atual))}
           </p>
@@ -110,7 +111,7 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
       <Card>
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-base font-bold text-gray-900">
-            Transações Recentes
+            Transações Pagas/Recebidas
           </h2>
           <Link href={`/transacoes?conta=${params.id}`}>
             <Button variant="outline" size="sm" className="text-xs">
@@ -163,7 +164,7 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
           </div>
         ) : (
           <div className="text-center py-8 text-gray-500">
-            <p className="text-xs">Nenhuma transação registrada ainda.</p>
+            <p className="text-xs">Nenhuma transação paga/recebida registrada ainda.</p>
             <Link href="/transacoes/nova" className="text-primary-600 hover:underline mt-2 inline-block text-xs">
               Criar primeira transação
             </Link>
@@ -173,4 +174,3 @@ export default async function ContaDetalhesPage({ params }: PageProps) {
     </div>
   )
 }
-

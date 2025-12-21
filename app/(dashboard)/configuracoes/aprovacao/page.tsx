@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
 import { usePermissions } from '@/lib/auth/use-permissions'
+import { getApprovalConfig, updateApprovalConfig } from '@/lib/supabase/queries/approval-config'
 
 interface ApprovalConfig {
   require_approval: boolean
@@ -38,9 +39,7 @@ export default function ApprovalSettingsPage() {
   const loadConfig = async () => {
     try {
       setLoading(true)
-      const { data, error } = await supabase.rpc('get_org_approval_config')
-      
-      if (error) throw error
+      const data = await getApprovalConfig()
       
       if (data) {
         setConfig({
@@ -63,13 +62,11 @@ export default function ApprovalSettingsPage() {
       setError(null)
       setSuccess(null)
       
-      const { data, error } = await supabase.rpc('update_approval_config', {
-        p_require_approval: config.require_approval,
-        p_auto_mark_paid: config.auto_mark_paid_on_approval,
-        p_allow_direct_payment: config.allow_direct_payment
+      const data = await updateApprovalConfig({
+        require_approval: config.require_approval,
+        auto_mark_paid_on_approval: config.auto_mark_paid_on_approval,
+        allow_direct_payment: config.allow_direct_payment
       })
-      
-      if (error) throw error
       
       setSuccess('Configurações salvas com sucesso!')
       setTimeout(() => setSuccess(null), 3000)
@@ -100,8 +97,8 @@ export default function ApprovalSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="container mx-auto px-2 py-2 sm:px-3 pb-20">
+      <div className="mb-4">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Configurações de Aprovação</h1>
         <p className="text-sm sm:text-base text-gray-600 mt-1">
           Configure como as transações são tratadas no sistema
@@ -120,15 +117,15 @@ export default function ApprovalSettingsPage() {
         </div>
       )}
 
-      <Card>
-        <div className="space-y-6">
+      <Card className="shadow-sm mb-4">
+        <div className="p-4 sm:p-6">
           <div>
-            <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
               Fluxo de Aprovação
             </h2>
             
             <div className="space-y-4">
-              <div className="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors">
+              <div className="flex items-start p-4 rounded-lg hover:bg-gray-50 transition-colors -mx-1">
                 <div className="flex items-center h-5 pt-0.5">
                   <input
                     id="require_approval"
@@ -145,13 +142,13 @@ export default function ApprovalSettingsPage() {
                   <label htmlFor="require_approval" className="font-medium text-gray-700 block mb-1">
                     Exigir aprovação de transações
                   </label>
-                  <p className="text-gray-500 text-xs sm:text-sm">
+                  <p className="text-gray-500 text-xs sm:text-sm pr-2">
                     Quando ativado, todas as transações criadas ficam com status &quot;Pendente&quot; até serem aprovadas.
                   </p>
                 </div>
               </div>
 
-              <div className={`flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors ${!config.require_approval ? 'opacity-50' : ''}`}>
+              <div className={`flex items-start p-4 rounded-lg hover:bg-gray-50 transition-colors -mx-1 ${!config.require_approval ? 'opacity-50' : ''}`}>
                 <div className="flex items-center h-5 pt-0.5">
                   <input
                     id="auto_mark_paid"
@@ -169,13 +166,13 @@ export default function ApprovalSettingsPage() {
                   <label htmlFor="auto_mark_paid" className="font-medium text-gray-700 block mb-1">
                     Marcar automaticamente como pago ao aprovar
                   </label>
-                  <p className="text-gray-500 text-xs sm:text-sm">
+                  <p className="text-gray-500 text-xs sm:text-sm pr-2">
                     Quando ativado, transações aprovadas são automaticamente marcadas como pagas/recebidas.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors">
+              <div className="flex items-start p-4 rounded-lg hover:bg-gray-50 transition-colors -mx-1">
                 <div className="flex items-center h-5 pt-0.5">
                   <input
                     id="allow_direct_payment"
@@ -192,7 +189,7 @@ export default function ApprovalSettingsPage() {
                   <label htmlFor="allow_direct_payment" className="font-medium text-gray-700 block mb-1">
                     Permitir lançamentos diretos como pagos
                   </label>
-                  <p className="text-gray-500 text-xs sm:text-sm">
+                  <p className="text-gray-500 text-xs sm:text-sm pr-2">
                     Permite que usuários com permissão lancem transações diretamente como pagas/recebidas.
                   </p>
                 </div>
@@ -205,7 +202,7 @@ export default function ApprovalSettingsPage() {
               variant="primary"
               onClick={saveConfig}
               disabled={saving}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto py-2.5 text-sm sm:text-base"
             >
               {saving ? 'Salvando...' : 'Salvar Configurações'}
             </Button>
@@ -213,12 +210,12 @@ export default function ApprovalSettingsPage() {
         </div>
       </Card>
 
-      <Card>
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
+      <Card className="shadow-sm mb-4">
+        <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 p-4 sm:p-6 pb-0">
           Visão Geral do Fluxo
         </h2>
         
-        <div className="bg-gray-50 p-3 sm:p-4 rounded-lg">
+        <div className="bg-gray-50 p-4 sm:p-5 rounded-lg">
           <div className="space-y-3">
             {config.require_approval ? (
               <>
@@ -228,7 +225,7 @@ export default function ApprovalSettingsPage() {
                   </div>
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-900">Transação Criada</p>
-                    <p className="text-xs sm:text-sm text-gray-500">Status: Pendente</p>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Status: Pendente</p>
                   </div>
                 </div>
                 
@@ -244,7 +241,7 @@ export default function ApprovalSettingsPage() {
                   </div>
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-900">Aprovação</p>
-                    <p className="text-xs sm:text-sm text-gray-500">Status: Aprovado</p>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Status: Aprovado</p>
                   </div>
                 </div>
                 
@@ -262,7 +259,7 @@ export default function ApprovalSettingsPage() {
                       </div>
                       <div className="ml-3">
                         <p className="text-sm font-medium text-gray-900">Marcado como Pago</p>
-                        <p className="text-xs sm:text-sm text-gray-500">Automaticamente após aprovação</p>
+                        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Automaticamente após aprovação</p>
                       </div>
                     </div>
                   </>
@@ -275,7 +272,7 @@ export default function ApprovalSettingsPage() {
                 </div>
                 <div className="ml-3">
                   <p className="text-sm font-medium text-gray-900">Transação Criada</p>
-                  <p className="text-xs sm:text-sm text-gray-500">Status: Aprovado (direto)</p>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Status: Aprovado (direto)</p>
                 </div>
               </div>
             )}

@@ -5,7 +5,7 @@ import { DashboardPresidente } from '@/components/dashboard/DashboardPresidente'
 import { DashboardTesoureiro } from '@/components/dashboard/DashboardTesoureiro'
 import { DashboardConselho } from '@/components/dashboard/DashboardConselho'
 import Card from '@/components/ui/card'
-
+import { getContasComSaldosPago } from '@/lib/supabase/queries/contas'
 export default async function DashboardPage() {
   const supabase = await createClient()
   const {
@@ -27,12 +27,8 @@ export default async function DashboardPage() {
 
   // Buscar estatísticas baseadas no tipo de usuário
   // Usar schema api primeiro
-  const [contasResult, transacoesPendentesResult, transferenciasPendentesResult] = await Promise.all([
-    supabase.schema('api')
-      .from('contas')
-      .select('id, saldo_atual, nome')
-      .eq('ativa', true)
-      .eq('excluido', false), // Apenas contas não excluídas
+  const [contasComSaldos, transacoesPendentesResult, transferenciasPendentesResult] = await Promise.all([
+    getContasComSaldosPago(supabase),
     supabase.schema('api')
       .from('transacoes')
       .select('id, status, descricao, tipo, valor')
@@ -47,15 +43,15 @@ export default async function DashboardPage() {
       .order('created_at', { ascending: false }),
   ])
 
-  const contas = contasResult.data || []
+  const contas = contasComSaldos || []
   const transacoesPendentes = transacoesPendentesResult.data || []
   const transferenciasPendentes = transferenciasPendentesResult.data || []
 
+  // Calcular saldo total baseado apenas em transações pagas/recebidas
   const saldoTotal = contas.reduce(
-    (total, conta) => total + Number(conta.saldo_atual || 0),
+    (total, conta) => total + Number(conta.saldo_pago || 0),
     0
   )
-
   // Buscar transações recentes (apenas aprovadas para conselho)
   const transacoesQuery = supabase.schema('api')
     .from('transacoes')

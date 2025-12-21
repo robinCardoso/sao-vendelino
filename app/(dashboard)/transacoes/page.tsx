@@ -202,7 +202,7 @@ export default function TransacoesPage() {
               variant="secondary" 
               className="w-full sm:w-auto flex items-center justify-center gap-2 text-sm py-2"
             >
-              <Tag size={16} className="sm:size-18" />
+              <Tag size={16} className="sm:size-4.5" />
               <span className="sm:inline">Categorias</span>
             </Button>
           </Link>

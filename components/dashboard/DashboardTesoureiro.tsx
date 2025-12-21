@@ -3,13 +3,25 @@ import Card from '@/components/ui/card'
 import Link from 'next/link'
 import { Wallet, DollarSign, Clock, TrendingUp, FileText, ArrowLeftRight, Activity, Calendar, FolderOpen } from 'lucide-react'
 
+interface ContaComSaldoPago {
+  id: string
+  nome: string
+  tipo: string
+  saldo_pago: number
+  saldo_atual: number
+  descricao: string | null
+  ativa: boolean
+  excluido: boolean
+  created_at: string
+  updated_at: string
+}
+
 interface DashboardTesoureiroProps {
-  contas: any[]
+  contas: ContaComSaldoPago[]
   transacoesPendentes: any[]
   transacoesRecentes: any[]
   saldoTotal: number
 }
-
 export function DashboardTesoureiro({
   contas,
   transacoesPendentes,
@@ -82,6 +94,39 @@ export function DashboardTesoureiro({
         </Card>
       </div>
 
+      {/* Exibir saldos individuais das contas */}
+      {contas && contas.length > 0 && (
+        <Card className="mb-4">
+          <h2 className="text-base font-bold text-gray-900 mb-2">
+            Saldos das Contas (Apenas Movimentações Pagas/Recebidas)
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            {contas.map((conta) => (
+              <div 
+                key={conta.id} 
+                className="p-2 bg-gray-50 rounded-lg border border-gray-200"
+              >
+                <div className="flex justify-between items-start">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-xs text-gray-900 truncate">
+                      {conta.nome}
+                    </p>
+                    <p className="text-[10px] text-gray-500 capitalize">
+                      {conta.tipo}
+                    </p>
+                  </div>
+                  <div className="text-right ml-2">
+                    <p className="text-xs font-bold text-green-600">
+                      {formatCurrency(Number(conta.saldo_pago))}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <Card className="lg:col-span-2">
           <div className="flex justify-between items-center mb-2">
@@ -93,8 +138,7 @@ export function DashboardTesoureiro({
                 Ver todas
               </button>
             </Link>
-          </div>
-          {transacoesPendentes && transacoesPendentes.length > 0 ? (
+          </div>          {transacoesPendentes && transacoesPendentes.length > 0 ? (
             <div className="space-y-2">
               {transacoesPendentes.slice(0, 5).map((transacao: any) => (
                 <div

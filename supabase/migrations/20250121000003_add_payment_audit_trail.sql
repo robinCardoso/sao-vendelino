@@ -65,17 +65,19 @@ BEGIN
   );
   
   -- Atualizar saldo da conta quando marcar como pago
-  -- (independente do status de aprovação, pois o pagamento é um evento separado)
-  IF v_result.tipo = 'receita' THEN
-    UPDATE api.contas
-    SET saldo_atual = saldo_atual + v_result.valor
-    WHERE id = v_result.conta_id;
-  ELSIF v_result.tipo = 'despesa' THEN
-    UPDATE api.contas
-    SET saldo_atual = saldo_atual - v_result.valor
-    WHERE id = v_result.conta_id;
-  END IF;
-  
+  -- Somente se a transação não estiver aprovada (para evitar duplicação)
+  -- Se já estiver aprovada, o trigger já atualizou o saldo
+  IF v_result.status != 'aprovado' THEN
+    IF v_result.tipo = 'receita' THEN
+      UPDATE api.contas
+      SET saldo_atual = saldo_atual + v_result.valor
+      WHERE id = v_result.conta_id;
+    ELSIF v_result.tipo = 'despesa' THEN
+      UPDATE api.contas
+      SET saldo_atual = saldo_atual - v_result.valor
+      WHERE id = v_result.conta_id;
+    END IF;
+  END IF;  
   RETURN v_result;
 END;
 $$;
@@ -138,19 +140,22 @@ BEGIN
   );
   
   -- Reverter o saldo da conta
-  IF v_result.tipo = 'receita' THEN
-    UPDATE api.contas
-    SET saldo_atual = saldo_atual - v_result.valor
-    WHERE id = v_result.conta_id;
-  ELSIF v_result.tipo = 'despesa' THEN
-    UPDATE api.contas
-    SET saldo_atual = saldo_atual + v_result.valor
-    WHERE id = v_result.conta_id;
+  -- Somente se a transação não estiver aprovada (para evitar duplicação)
+  -- Se já estiver aprovada, o trigger já atualizou o saldo
+  IF v_result.status != 'aprovado' THEN
+    IF v_result.tipo = 'receita' THEN
+      UPDATE api.contas
+      SET saldo_atual = saldo_atual - v_result.valor
+      WHERE id = v_result.conta_id;
+    ELSIF v_result.tipo = 'despesa' THEN
+      UPDATE api.contas
+      SET saldo_atual = saldo_atual + v_result.valor
+      WHERE id = v_result.conta_id;
+    END IF;
   END IF;
   
   RETURN v_result;
-END;
-$$;
+END;$$;
 
 -- Update the movimentacoes table to include the new action types
 -- We don't need to modify the table structure since tipo_acao is TEXT

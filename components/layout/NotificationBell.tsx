@@ -46,7 +46,7 @@ export default function NotificationBell({ userId }: NotificationBellProps) {
         'postgres_changes',
         {
           event: 'INSERT',
-          schema: 'public',
+          schema: 'api',
           table: 'notificacoes',
           filter: `user_id=eq.${userId}`
         },
@@ -61,7 +61,7 @@ export default function NotificationBell({ userId }: NotificationBellProps) {
         'postgres_changes',
         {
           event: 'UPDATE',
-          schema: 'public',
+          schema: 'api',
           table: 'notificacoes',
           filter: `user_id=eq.${userId}`
         },
@@ -71,7 +71,7 @@ export default function NotificationBell({ userId }: NotificationBellProps) {
           setNotifications(prev => 
             prev.map(n => n.id === updatedNotification.id ? updatedNotification : n)
           )
-          
+              
           // Update unread count
           if (updatedNotification.lida && !payload.old.lida) {
             setUnreadCount(prev => Math.max(0, prev - 1))
@@ -79,7 +79,6 @@ export default function NotificationBell({ userId }: NotificationBellProps) {
         }
       )
       .subscribe()
-
     return () => {
       supabase.removeChannel(channel)
     }

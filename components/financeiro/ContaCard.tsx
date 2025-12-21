@@ -5,11 +5,18 @@ import { formatCurrency } from '@/lib/utils/format'
 import { Conta } from '@/types'
 import Card from '@/components/ui/card'
 
+interface ContaComSaldoPago extends Conta {
+  saldo_pago?: number
+}
+
 interface ContaCardProps {
-  conta: Conta
+  conta: ContaComSaldoPago
 }
 
 export function ContaCard({ conta }: ContaCardProps) {
+  // Use saldo_pago if available, otherwise fallback to saldo_atual
+  const saldoExibido = conta.saldo_pago !== undefined ? conta.saldo_pago : conta.saldo_atual
+  
   return (
     <Link href={`/contas/${conta.id}`}>
       <Card className="cursor-pointer hover:shadow-lg transition-shadow h-full">
@@ -34,11 +41,10 @@ export function ContaCard({ conta }: ContaCardProps) {
         </div>
         <div className="mt-2">
           <p className="text-lg font-bold text-green-600">
-            {formatCurrency(Number(conta.saldo_atual))}
+            {formatCurrency(Number(saldoExibido))}
           </p>
         </div>
       </Card>
     </Link>
   )
 }
-
