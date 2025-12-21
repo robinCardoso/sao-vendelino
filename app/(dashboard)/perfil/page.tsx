@@ -8,11 +8,13 @@ import Input from '@/components/ui/input'
 import Button from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Tag, Activity, Calendar } from 'lucide-react'
+import { Tag, Activity, Calendar, Shield } from 'lucide-react'
+import { usePermissions } from '@/lib/auth/use-permissions'
 
 export default function PerfilPage() {
   const router = useRouter()
   const supabase = createClient()
+  const { hasPermission } = usePermissions()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -238,6 +240,19 @@ export default function PerfilPage() {
                           </div>
                         </div>
                       </Link>
+                      {hasPermission('manageSettings') && (
+                        <Link href="/configuracoes/aprovacao">
+                          <div className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition cursor-pointer">
+                            <div className="p-2 bg-blue-100 rounded-lg">
+                              <Shield size={20} className="text-blue-600" />
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-gray-900">Aprovação</p>
+                              <p className="text-xs text-gray-500">Configurar fluxo de aprovação de transações</p>
+                            </div>
+                          </div>
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </div>

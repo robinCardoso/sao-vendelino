@@ -3,8 +3,9 @@
 import { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import { LogOut, Bell, Activity, Calendar } from 'lucide-react'
+import { LogOut, Activity, Calendar } from 'lucide-react'
 import Link from 'next/link'
+import NotificationBell from './NotificationBell'
 
 interface HeaderProps {
   user: User
@@ -21,7 +22,7 @@ export default function Header({ user }: HeaderProps) {
   }
 
   return (
-    <header className="bg-white shadow-sm border-b sticky top-0 z-50">
+    <header className="bg-white shadow-sm border-b sticky top-0 z-50" style={{ height: 'var(--header-height, 60px)' }}>
       <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
         <div className="flex items-center justify-between">
           <div className="min-w-0 flex-1">
@@ -48,13 +49,7 @@ export default function Header({ user }: HeaderProps) {
               <Activity size={18} className="sm:w-5 sm:h-5" />
             </Link>
 
-            <button
-              className="p-2 text-gray-600 hover:text-gray-900 relative active:scale-95 transition-transform"
-              aria-label="Notificações"
-            >
-              <Bell size={18} className="sm:w-5 sm:h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
+            <NotificationBell userId={user.id} />
 
             <button
               onClick={handleLogout}

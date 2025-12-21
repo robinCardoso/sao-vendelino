@@ -109,6 +109,7 @@ export default function MarcarComoPagoButton({
           </div>
           <Button
             variant="secondary"
+            size="sm"
             onClick={handleEstornar}
             disabled={loading}
             className="w-full flex items-center justify-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -127,6 +128,7 @@ export default function MarcarComoPagoButton({
         <div className="space-y-4">
           <Button
             variant="primary"
+            size="sm"
             onClick={handleMarcarComoPago}
             disabled={loading}
             className="w-full flex items-center justify-center gap-2"
@@ -173,6 +175,7 @@ export default function MarcarComoPagoButton({
                 <Button
                   type="button"
                   variant="secondary"
+                  size="sm"
                   onClick={() => {
                     setMostrarDialog(false)
                     setAtualizarDataVencimento(false)
@@ -184,6 +187,7 @@ export default function MarcarComoPagoButton({
                 <Button
                   type="button"
                   variant="primary"
+                  size="sm"
                   onClick={handleMarcarComoPago}
                   disabled={loading}
                   className="flex-1"

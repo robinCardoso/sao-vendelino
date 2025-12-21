@@ -28,18 +28,15 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
         return
       }
 
-      const { error: updateError } = await supabase
+      // Use the new approval function
+      const { error: approveError } = await supabase
         .schema('api')
-        .from('transacoes')
-        .update({
-          status: 'aprovado',
-          aprovado_por: user.id,
+        .rpc('approve_transaction', {
+          p_transaction_id: transacaoId
         })
-        .eq('id', transacaoId)
-        .eq('excluido', false) // Apenas atualizar registros não excluídos
 
-      if (updateError) {
-        setError(updateError.message)
+      if (approveError) {
+        setError(approveError.message)
         setLoading(null)
         return
       }
@@ -68,18 +65,15 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
         return
       }
 
-      const { error: updateError } = await supabase
+      // Use the new rejection function
+      const { error: rejectError } = await supabase
         .schema('api')
-        .from('transacoes')
-        .update({
-          status: 'rejeitado',
-          aprovado_por: user.id,
+        .rpc('reject_transaction', {
+          p_transaction_id: transacaoId
         })
-        .eq('id', transacaoId)
-        .eq('excluido', false) // Apenas atualizar registros não excluídos
 
-      if (updateError) {
-        setError(updateError.message)
+      if (rejectError) {
+        setError(rejectError.message)
         setLoading(null)
         return
       }
@@ -108,6 +102,7 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
         <div className="flex gap-3">
           <Button
             variant="primary"
+            size="sm"
             onClick={handleApprove}
             disabled={loading !== null}
             className="flex-1"
@@ -116,6 +111,7 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
           </Button>
           <Button
             variant="secondary"
+            size="sm"
             onClick={handleReject}
             disabled={loading !== null}
             className="flex-1"

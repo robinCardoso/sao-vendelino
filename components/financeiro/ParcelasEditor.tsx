@@ -262,6 +262,7 @@ export default function ParcelasEditor({
           <Button
             type="button"
             variant="secondary"
+            size="sm"
             onClick={() => setMostrarParcelas(!mostrarParcelas)}
             className="flex items-center gap-2"
           >
@@ -367,6 +368,7 @@ export default function ParcelasEditor({
               <Button
                 type="button"
                 variant="secondary"
+                size="sm"
                 onClick={onCancel}
                 className="flex-1"
               >
@@ -375,6 +377,7 @@ export default function ParcelasEditor({
               <Button
                 type="button"
                 variant="primary"
+                size="sm"
                 onClick={onConfirm}
                 className="flex-1"
                 disabled={

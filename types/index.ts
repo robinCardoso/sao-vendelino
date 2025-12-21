@@ -135,3 +135,16 @@ export interface Documento {
   }
 }
 
+export interface Notification {
+  id: string
+  user_id: string
+  tipo: string
+  titulo: string
+  mensagem: string
+  lida: boolean
+  link?: string
+  excluido?: boolean
+  deleted_at?: string | null
+  created_at: string
+}
+

@@ -10,6 +10,7 @@ export const permissions = {
     manageAccounts: true,
     viewReports: true,
     manageUsers: true,
+    manageSettings: true,
   },
   tesoureiro: {
     viewAll: true,
@@ -20,6 +21,7 @@ export const permissions = {
     manageAccounts: true,
     viewReports: true,
     manageUsers: false,
+    manageSettings: true,
   },
   conselho: {
     viewAll: false,
@@ -30,6 +32,7 @@ export const permissions = {
     manageAccounts: false,
     viewReports: true,
     manageUsers: false,
+    manageSettings: false,
   },
 } as const
 

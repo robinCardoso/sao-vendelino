@@ -62,61 +62,17 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         return
       }
 
-      const { error: updateError } = await supabase
+      // Use the new approval function
+      const { error: approveError } = await supabase
         .schema('api')
-        .from('transferencias')
-        .update({
-          status: 'aprovado',
-          aprovado_por: user.id,
+        .rpc('approve_transfer', {
+          p_transfer_id: transferenciaId
         })
-        .eq('id', transferenciaId)
-        .eq('excluido', false) // Apenas atualizar registros não excluídos
 
-      if (updateError) {
-        setError(updateError.message)
+      if (approveError) {
+        setError(approveError.message)
         setLoading(null)
         return
-      }
-
-      // Atualizar saldos das contas
-      const { error: updateOrigemError } = await supabase.rpc('atualizar_saldo_transferencia', {
-        transferencia_id: transferenciaId
-      })
-
-      // Se a função RPC não existir, fazer manualmente
-      if (updateOrigemError) {
-        // Atualizar conta origem (diminuir)
-        await supabase
-          .schema('api')
-          .from('contas')
-          .update({ 
-            saldo_atual: saldoOrigem - valor,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', transferencia.conta_origem_id)
-          .eq('excluido', false)
-
-        // Buscar saldo da conta destino
-        const { data: contaDestino } = await supabase
-          .schema('api')
-          .from('contas')
-          .select('saldo_atual')
-          .eq('id', transferencia.conta_destino_id)
-          .eq('excluido', false)
-          .single()
-
-        if (contaDestino) {
-          // Atualizar conta destino (aumentar)
-          await supabase
-            .schema('api')
-            .from('contas')
-            .update({ 
-              saldo_atual: Number(contaDestino.saldo_atual) + valor,
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', transferencia.conta_destino_id)
-            .eq('excluido', false)
-        }
       }
 
       // Sucesso! Atualizar página
@@ -143,18 +99,15 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         return
       }
 
-      const { error: updateError } = await supabase
+      // Use the new rejection function
+      const { error: rejectError } = await supabase
         .schema('api')
-        .from('transferencias')
-        .update({
-          status: 'rejeitado',
-          aprovado_por: user.id,
+        .rpc('reject_transfer', {
+          p_transfer_id: transferenciaId
         })
-        .eq('id', transferenciaId)
-        .eq('excluido', false) // Apenas atualizar registros não excluídos
 
-      if (updateError) {
-        setError(updateError.message)
+      if (rejectError) {
+        setError(rejectError.message)
         setLoading(null)
         return
       }
@@ -183,6 +136,7 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         <div className="flex gap-3">
           <Button
             variant="primary"
+            size="sm"
             onClick={handleApprove}
             disabled={loading !== null}
             className="flex-1"
@@ -191,6 +145,7 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
           </Button>
           <Button
             variant="secondary"
+            size="sm"
             onClick={handleReject}
             disabled={loading !== null}
             className="flex-1"

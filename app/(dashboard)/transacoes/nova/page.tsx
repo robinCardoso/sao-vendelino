@@ -196,8 +196,8 @@ export default function NovaTransacaoPage() {
             p_descricao: formData.descricao || null,
             p_categoria: formData.categoria || null,
             p_data_transacao: formData.data_transacao,
-            p_status: 'pendente',
             p_evento_id: formData.evento_id || null,
+            // Status will be determined by the backend based on approval configuration
           })
 
         if (rpcError) {
@@ -259,7 +259,7 @@ export default function NovaTransacaoPage() {
                     {canCreateAccount ? (
                       <div className="mt-4">
                         <Link href="/contas/nova">
-                          <Button variant="primary" type="button">
+                          <Button variant="primary" type="button" size="sm">
                             Criar Primeira Conta
                           </Button>
                         </Link>
@@ -423,6 +423,7 @@ export default function NovaTransacaoPage() {
                         <Button
                           type="button"
                           variant="secondary"
+                          size="sm"
                           onClick={() => {
                             const valor = parseFloat(formData.valor.replace(/[^\d,]/g, '').replace(',', '.')) || 0
                             const valorMinimoTotal = numeroParcelas * 1.00
@@ -535,6 +536,7 @@ export default function NovaTransacaoPage() {
                 <Button
                   type="button"
                   variant="secondary"
+                  size="sm"
                   onClick={() => router.back()}
                   disabled={loading}
                   className="flex-1"
@@ -544,6 +546,7 @@ export default function NovaTransacaoPage() {
                 <Button
                   type="submit"
                   variant="primary"
+                  size="sm"
                   disabled={
                     loading || 
                     contas.length === 0 || 

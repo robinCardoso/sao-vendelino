@@ -175,6 +175,7 @@ export function TransacaoDeleteButton({
 
           <Button
             variant="secondary"
+            size="sm"
             onClick={handleDelete}
             disabled={loading || pago}
             className="w-full flex items-center justify-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -270,6 +271,7 @@ export function TransacaoDeleteButton({
                 <Button
                   type="button"
                   variant="secondary"
+                  size="sm"
                   onClick={() => {
                     setMostrarDialog(false)
                     setTipoExclusao('essa')
@@ -281,6 +283,7 @@ export function TransacaoDeleteButton({
                 <Button
                   type="button"
                   variant="primary"
+                  size="sm"
                   onClick={() => {
                     setMostrarDialog(false)
                     executarExclusao(tipoExclusao)

@@ -182,6 +182,7 @@ export default function CategoriaSelect({
             <Button
               type="button"
               variant="primary"
+              size="sm"
               onClick={handleCreateCategoria}
               disabled={creating || !newCategoriaNome.trim()}
               className="flex-1"
@@ -191,6 +192,7 @@ export default function CategoriaSelect({
             <Button
               type="button"
               variant="secondary"
+              size="sm"
               onClick={() => {
                 setShowCreateForm(false)
                 setNewCategoriaNome('')

@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Card from '@/components/ui/card'
-import { FileText, TrendingUp, TrendingDown, DollarSign } from 'lucide-react'
+import { FileText, TrendingUp, TrendingDown, DollarSign, Database } from 'lucide-react'
 
 export default async function RelatoriosPage() {
   const supabase = await createClient()
@@ -74,6 +74,20 @@ export default async function RelatoriosPage() {
                 </p>
               </div>
             </div>
+            
+            <a href="/relatorios/auditoria" className="block">
+              <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                <Database className="text-indigo-600 flex-shrink-0 mt-0.5" size={20} />
+                <div>
+                  <h3 className="font-medium text-sm text-gray-900 mb-1">
+                    Auditoria
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    Histórico completo de todas as ações realizadas no sistema
+                  </p>
+                </div>
+              </div>
+            </a>
           </div>
         </div>
       </Card>

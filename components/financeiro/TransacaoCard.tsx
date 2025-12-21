@@ -79,7 +79,7 @@ export function TransacaoCard({ transacao, showConta = true }: TransacaoCardProp
       className="relative group"
     >
       <Link href={`/transacoes/${transacao.id}`} className="block">
-        <Card className="cursor-pointer hover:shadow-lg transition-all active:scale-[0.98] active:shadow-md">
+        <Card className="cursor-pointer hover:shadow-lg transition-all active:scale-[0.98] active:shadow-md p-3 sm:p-4">
           <div className="flex justify-between items-start gap-2">
             <div className="flex-1 min-w-0 pr-2">
               {showConta && transacao.contas && (
@@ -87,15 +87,15 @@ export function TransacaoCard({ transacao, showConta = true }: TransacaoCardProp
                   {transacao.contas.nome}
                 </p>
               )}
-              <h3 className="font-semibold text-xs text-gray-900 mb-0.5 line-clamp-2 break-words">
+              <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2 break-words sm:text-base">
                 {transacao.descricao || 'Sem descrição'}
               </h3>
               {transacao.categoria && (
-                <p className="text-[10px] text-gray-500 mb-0.5 truncate">
+                <p className="text-xs text-gray-500 mb-0.5 truncate sm:text-[10px]">
                   {transacao.categoria}
                 </p>
               )}
-              <p className="text-[10px] text-gray-400">
+              <p className="text-xs text-gray-400 sm:text-[10px]">
                 {format(new Date(transacao.data_transacao), "dd 'de' MMM 'de' yyyy", {
                   locale: ptBR,
                 })}
@@ -103,7 +103,7 @@ export function TransacaoCard({ transacao, showConta = true }: TransacaoCardProp
             </div>
             <div className="flex flex-col items-end gap-1 flex-shrink-0">
               <span
-                className={`text-xs font-bold whitespace-nowrap ${tipoColors[transacao.tipo] || 'text-gray-600'}`}
+                className={`text-sm font-bold whitespace-nowrap ${tipoColors[transacao.tipo] || 'text-gray-600'} sm:text-base`}
               >
                 {isReceita ? '+' : isDespesa ? '-' : ''}
                 {formatCurrency(Number(transacao.valor))}
@@ -124,14 +124,14 @@ export function TransacaoCard({ transacao, showConta = true }: TransacaoCardProp
       <button
         onClick={handleDelete}
         disabled={deleting}
-        className="absolute top-2 right-2 p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-all active:scale-95 z-10 shadow-sm opacity-0 group-hover:opacity-100 md:opacity-100"
+        className="absolute top-1.5 right-1.5 p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-md transition-all active:scale-95 z-10 shadow-sm opacity-0 group-hover:opacity-100 md:opacity-100 sm:p-2"
         title="Excluir transação"
         aria-label="Excluir transação"
       >
         {deleting ? (
-          <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-3 h-3 border-2 border-red-600 border-t-transparent rounded-full animate-spin sm:w-4 sm:h-4"></div>
         ) : (
-          <Trash2 size={16} />
+          <Trash2 size={14} className="sm:size-16" />
         )}
       </button>
     </div>
