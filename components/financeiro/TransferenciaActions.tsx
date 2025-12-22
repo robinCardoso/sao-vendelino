@@ -15,10 +15,12 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
   const supabase = createClient()
   const [loading, setLoading] = useState<'approve' | 'reject' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
   const handleApprove = async () => {
     setLoading('approve')
     setError(null)
+    setSuccess(null)
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -34,7 +36,6 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         .from('transferencias')
         .select('*')
         .eq('id', transferenciaId)
-        .eq('excluido', false) // Apenas registros não excluídos
         .single()
 
       if (fetchError || !transferencia) {
@@ -49,7 +50,6 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         .from('contas')
         .select('saldo_atual')
         .eq('id', transferencia.conta_origem_id)
-        .eq('excluido', false)
         .single()
 
       // Validar saldo
@@ -75,8 +75,11 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         return
       }
 
-      // Sucesso! Atualizar página
-      router.refresh()
+      // Sucesso! Mostrar mensagem e redirecionar
+      setSuccess('Transferência aprovada com sucesso!')
+      setTimeout(() => {
+        router.push('/transferencias')
+      }, 2000)
     } catch (err) {
       setError('Erro ao aprovar transferência. Tente novamente.')
       setLoading(null)
@@ -90,6 +93,7 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
 
     setLoading('reject')
     setError(null)
+    setSuccess(null)
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -112,8 +116,11 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         return
       }
 
-      // Sucesso! Atualizar página
-      router.refresh()
+      // Sucesso! Mostrar mensagem e redirecionar
+      setSuccess('Transferência rejeitada com sucesso!')
+      setTimeout(() => {
+        router.push('/transferencias')
+      }, 2000)
     } catch (err) {
       setError('Erro ao rejeitar transferência. Tente novamente.')
       setLoading(null)
@@ -133,12 +140,18 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
           </div>
         )}
 
+        {success && (
+          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
+            {success}
+          </div>
+        )}
+
         <div className="flex gap-3">
           <Button
             variant="primary"
             size="sm"
             onClick={handleApprove}
-            disabled={loading !== null}
+            disabled={loading !== null || success !== null}
             className="flex-1"
           >
             {loading === 'approve' ? 'Aprovando...' : 'Aprovar Transferência'}
@@ -147,7 +160,7 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
             variant="secondary"
             size="sm"
             onClick={handleReject}
-            disabled={loading !== null}
+            disabled={loading !== null || success !== null}
             className="flex-1"
           >
             {loading === 'reject' ? 'Rejeitando...' : 'Rejeitar'}
@@ -157,4 +170,3 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
     </Card>
   )
 }
-
