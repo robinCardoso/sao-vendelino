@@ -63,6 +63,7 @@ AS $$
 DECLARE
   v_transaction api.transacoes;
   v_user_id UUID;
+  v_old_status TEXT;
 BEGIN
   -- Get current user
   v_user_id := auth.uid();
@@ -70,6 +71,11 @@ BEGIN
   IF v_user_id IS NULL THEN
     RAISE EXCEPTION 'Usuário não autenticado';
   END IF;
+  
+  -- Store the old status before updating
+  SELECT status INTO v_old_status
+  FROM api.transacoes
+  WHERE id = p_transaction_id AND excluido = false;
   
   -- Update transaction status to rejected
   UPDATE api.transacoes
@@ -82,6 +88,19 @@ BEGIN
   
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Transação não encontrada ou já excluída';
+  END IF;
+  
+  -- If the transaction was previously approved, reverse the balance update
+  IF v_old_status = 'aprovado' THEN
+    IF v_transaction.tipo = 'receita' THEN
+      UPDATE api.contas
+      SET saldo_atual = saldo_atual - v_transaction.valor
+      WHERE id = v_transaction.conta_id;
+    ELSIF v_transaction.tipo = 'despesa' THEN
+      UPDATE api.contas
+      SET saldo_atual = saldo_atual + v_transaction.valor
+      WHERE id = v_transaction.conta_id;
+    END IF;
   END IF;
   
   RETURN v_transaction;
@@ -100,7 +119,6 @@ AS $$
 DECLARE
   v_transfer api.transferencias;
   v_user_id UUID;
-  v_config RECORD;
 BEGIN
   -- Get current user
   v_user_id := auth.uid();
@@ -108,9 +126,6 @@ BEGIN
   IF v_user_id IS NULL THEN
     RAISE EXCEPTION 'Usuário não autenticado';
   END IF;
-  
-  -- Get approval configuration
-  SELECT * INTO v_config FROM api.get_org_approval_config();
   
   -- Update transfer status to approved
   UPDATE api.transferencias
@@ -124,8 +139,6 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Transferência não encontrada ou já excluída';
   END IF;
-  
-  -- Note: For transfers, we don't auto-mark as paid since they represent movements between accounts
   
   RETURN v_transfer;
 END;

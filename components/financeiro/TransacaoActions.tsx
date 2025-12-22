@@ -15,10 +15,12 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
   const supabase = createClient()
   const [loading, setLoading] = useState<'approve' | 'reject' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
   const handleApprove = async () => {
     setLoading('approve')
     setError(null)
+    setSuccess(null)
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -29,7 +31,7 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
       }
 
       // Use the new approval function
-      const { error: approveError } = await supabase
+      const { data, error: approveError } = await supabase
         .schema('api')
         .rpc('approve_transaction', {
           p_transaction_id: transacaoId
@@ -41,8 +43,11 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
         return
       }
 
-      // Sucesso! Atualizar página
-      router.refresh()
+      // Sucesso! Mostrar mensagem e redirecionar
+      setSuccess('Transação aprovada com sucesso!')
+      setTimeout(() => {
+        router.push('/transacoes')
+      }, 2000)
     } catch (err) {
       setError('Erro ao aprovar transação. Tente novamente.')
       setLoading(null)
@@ -56,6 +61,7 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
 
     setLoading('reject')
     setError(null)
+    setSuccess(null)
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -78,8 +84,11 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
         return
       }
 
-      // Sucesso! Atualizar página
-      router.refresh()
+      // Sucesso! Mostrar mensagem e redirecionar
+      setSuccess('Transação rejeitada com sucesso!')
+      setTimeout(() => {
+        router.push('/transacoes')
+      }, 2000)
     } catch (err) {
       setError('Erro ao rejeitar transação. Tente novamente.')
       setLoading(null)
@@ -99,12 +108,18 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
           </div>
         )}
 
+        {success && (
+          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
+            {success}
+          </div>
+        )}
+
         <div className="flex gap-3">
           <Button
             variant="primary"
             size="sm"
             onClick={handleApprove}
-            disabled={loading !== null}
+            disabled={loading !== null || success !== null}
             className="flex-1"
           >
             {loading === 'approve' ? 'Aprovando...' : 'Aprovar Transação'}
@@ -113,7 +128,7 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
             variant="secondary"
             size="sm"
             onClick={handleReject}
-            disabled={loading !== null}
+            disabled={loading !== null || success !== null}
             className="flex-1"
           >
             {loading === 'reject' ? 'Rejeitando...' : 'Rejeitar'}
@@ -123,4 +138,3 @@ export function TransacaoActions({ transacaoId }: TransacaoActionsProps) {
     </Card>
   )
 }
-

@@ -270,6 +270,7 @@ $$;
 CREATE TRIGGER trigger_emitir_evento_transacao
   AFTER UPDATE ON api.transacoes
   FOR EACH ROW
+  WHEN (NEW.pago = true OR NEW.status = 'aprovado')
   EXECUTE FUNCTION api.trigger_emitir_evento_transacao();
 
 -- RLS Policies
