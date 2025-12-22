@@ -10,16 +10,16 @@ SET search_path = api, public, pg_temp
 AS $$
 BEGIN
   -- Only process when status changes to 'aprovado'
-  IF TG_OP = 'UPDATE' AND OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'aprovado' THEN
+  IF TG_OP = 'UPDATE' AND NEW.status = 'aprovado' THEN
     -- Decrease balance of origin account
     UPDATE api.contas
     SET saldo_atual = saldo_atual - NEW.valor
-    WHERE id = NEW.conta_origem_id;
+    WHERE id = NEW.conta_origem_id AND excluido = false AND ativa = true;
     
     -- Increase balance of destination account
     UPDATE api.contas
     SET saldo_atual = saldo_atual + NEW.valor
-    WHERE id = NEW.conta_destino_id;
+    WHERE id = NEW.conta_destino_id AND excluido = false AND ativa = true;
   END IF;
   
   RETURN NEW;
@@ -31,7 +31,7 @@ DROP TRIGGER IF EXISTS trigger_atualizar_saldos_transferencia ON api.transferenc
 CREATE TRIGGER trigger_atualizar_saldos_transferencia
   AFTER UPDATE ON api.transferencias
   FOR EACH ROW
-  WHEN (OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'aprovado')
+  WHEN (NEW.status = 'aprovado')
   EXECUTE FUNCTION api.atualizar_saldos_transferencia();
 
 -- Update the approve_transfer function to properly handle account balance updates
