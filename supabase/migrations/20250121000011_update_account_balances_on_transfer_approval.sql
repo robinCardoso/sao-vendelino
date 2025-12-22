@@ -12,11 +12,13 @@ BEGIN
   -- Only process when status changes to 'aprovado'
   IF TG_OP = 'UPDATE' AND NEW.status = 'aprovado' THEN
     -- Decrease balance of origin account
+    -- Only updates if account exists, is active, and not deleted
     UPDATE api.contas
     SET saldo_atual = saldo_atual - NEW.valor
     WHERE id = NEW.conta_origem_id AND excluido = false AND ativa = true;
     
     -- Increase balance of destination account
+    -- Only updates if account exists, is active, and not deleted
     UPDATE api.contas
     SET saldo_atual = saldo_atual + NEW.valor
     WHERE id = NEW.conta_destino_id AND excluido = false AND ativa = true;
@@ -27,6 +29,8 @@ END;
 $$;
 
 -- Create trigger to update account balances when transfer is approved
+-- This trigger fires after any update to transferencias table
+-- but only executes the function when status is set to 'aprovado'
 DROP TRIGGER IF EXISTS trigger_atualizar_saldos_transferencia ON api.transferencias;
 CREATE TRIGGER trigger_atualizar_saldos_transferencia
   AFTER UPDATE ON api.transferencias

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/button'
 import Card from '@/components/ui/card'
+import { approveTransfer, rejectTransfer } from '@/lib/supabase/queries/transferencias'
 
 interface TransferenciaActionsProps {
   transferenciaId: string
@@ -30,47 +31,11 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         return
       }
 
-      // Buscar transferência para validar saldo
-      const { data: transferencia, error: fetchError } = await supabase
-        .schema('api')
-        .from('transferencias')
-        .select('*')
-        .eq('id', transferenciaId)
-        .single()
+      // Usar o serviço centralizado para aprovar a transferência
+      const result = await approveTransfer(supabase, transferenciaId)
 
-      if (fetchError || !transferencia) {
-        setError('Erro ao buscar transferência')
-        setLoading(null)
-        return
-      }
-
-      // Buscar saldo da conta origem
-      const { data: contaOrigem } = await supabase
-        .schema('api')
-        .from('contas')
-        .select('saldo_atual')
-        .eq('id', transferencia.conta_origem_id)
-        .single()
-
-      // Validar saldo
-      const saldoOrigem = Number(contaOrigem?.saldo_atual || 0)
-      const valor = Number(transferencia.valor)
-
-      if (saldoOrigem < valor) {
-        setError(`Saldo insuficiente na conta de origem. Saldo disponível: R$ ${saldoOrigem.toFixed(2)}`)
-        setLoading(null)
-        return
-      }
-
-      // Use the new approval function
-      const { error: approveError } = await supabase
-        .schema('api')
-        .rpc('approve_transfer', {
-          p_transfer_id: transferenciaId
-        })
-
-      if (approveError) {
-        setError(approveError.message)
+      if (!result.sucesso) {
+        setError(result.mensagem || 'Erro ao aprovar transferência')
         setLoading(null)
         return
       }
@@ -80,8 +45,8 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
       setTimeout(() => {
         router.push('/transferencias')
       }, 2000)
-    } catch (err) {
-      setError('Erro ao aprovar transferência. Tente novamente.')
+    } catch (err: any) {
+      setError(err.message || 'Erro ao aprovar transferência. Tente novamente.')
       setLoading(null)
     }
   }
@@ -103,15 +68,11 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
         return
       }
 
-      // Use the new rejection function
-      const { error: rejectError } = await supabase
-        .schema('api')
-        .rpc('reject_transfer', {
-          p_transfer_id: transferenciaId
-        })
+      // Usar o serviço centralizado para rejeitar a transferência
+      const result = await rejectTransfer(supabase, transferenciaId)
 
-      if (rejectError) {
-        setError(rejectError.message)
+      if (result && !result.success) {
+        setError(result.message || 'Erro ao rejeitar transferência')
         setLoading(null)
         return
       }
@@ -121,8 +82,8 @@ export function TransferenciaActions({ transferenciaId }: TransferenciaActionsPr
       setTimeout(() => {
         router.push('/transferencias')
       }, 2000)
-    } catch (err) {
-      setError('Erro ao rejeitar transferência. Tente novamente.')
+    } catch (err: any) {
+      setError(err.message || 'Erro ao rejeitar transferência. Tente novamente.')
       setLoading(null)
     }
   }

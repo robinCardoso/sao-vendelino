@@ -1,5 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { Transferencia, StatusEnum } from '@/types'
+import { SupabaseClient } from '@supabase/supabase-js'
+import { getApiQuery, getApiRpc } from './helpers'
+import { processarTransferencia } from './contabilidade'
 
 export async function getTransferencias(filters?: {
   conta_origem_id?: string
@@ -69,97 +72,105 @@ export async function getTransferencias(filters?: {
   })[]
 }
 
+/**
+ * Buscar transferência por ID
+ */
 export async function getTransferenciaById(id: string) {
-  const supabase = await createClient()
+  const supabase = getApiQuery()
   
   const { data, error } = await supabase
     .schema('api')
     .from('transferencias')
-    .select('*')
+    .select(`
+      *,
+      conta_origem:contas!transferencias_conta_origem_id_fkey (nome, saldo_atual),
+      conta_destino:contas!transferencias_conta_destino_id_fkey (nome, saldo_atual)
+    `)
     .eq('id', id)
-    .eq('excluido', false) // Apenas registros não excluídos
+    .eq('excluido', false)
     .single()
-
+  
   if (error) {
-    throw error
-  }
-
-  if (!data) {
+    console.error('Erro ao buscar transferência:', error)
     return null
   }
+  
+  return data
+}
 
-  // Buscar informações das contas
-  const { data: contaOrigem } = await supabase
-    .schema('api')
-    .from('contas')
-    .select('id, nome, tipo, saldo_atual')
-    .eq('id', data.conta_origem_id)
-    .eq('excluido', false) // Apenas contas não excluídas
-    .single()
-
-  const { data: contaDestino } = await supabase
-    .schema('api')
-    .from('contas')
-    .select('id, nome, tipo, saldo_atual')
-    .eq('id', data.conta_destino_id)
-    .eq('excluido', false) // Apenas contas não excluídas
-    .single()
-
-  return {
-    ...data,
-    conta_origem: contaOrigem || null,
-    conta_destino: contaDestino || null,
-  } as Transferencia & { 
-    conta_origem: { nome: string; tipo: string; saldo_atual: number } | null
-    conta_destino: { nome: string; tipo: string; saldo_atual: number } | null
+/**
+ * Aprovar transferência usando o serviço centralizado
+ */
+export async function approveTransfer(supabase: SupabaseClient, transferenciaId: string) {
+  try {
+    // Usar o serviço centralizado para processar a transferência
+    const result = await processarTransferencia(supabase, transferenciaId)
+    return result
+  } catch (error) {
+    console.error('Erro ao aprovar transferência:', error)
+    throw error
   }
 }
 
-export async function createTransferencia(transferencia: {
-  conta_origem_id: string
-  conta_destino_id: string
-  valor: number
-  descricao?: string
-  data_transferencia: string
-  status?: StatusEnum
-}) {
-  const supabase = await createClient()
-  
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    throw new Error('Usuário não autenticado')
-  }
+/**
+ * Rejeitar transferência
+ */
+export async function rejectTransfer(supabase: SupabaseClient, transferenciaId: string) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      throw new Error('Usuário não autenticado')
+    }
 
-  // Validar saldo suficiente
-  const { data: contaOrigem } = await supabase
-    .schema('api')
-    .from('contas')
-    .select('saldo_atual')
-    .eq('id', transferencia.conta_origem_id)
-    .eq('excluido', false) // Apenas contas não excluídas
-    .single()
+    const { data, error } = await getApiRpc(
+      supabase,
+      'reject_transfer',
+      { p_transfer_id: transferenciaId }
+    )
 
-  if (!contaOrigem || Number(contaOrigem.saldo_atual) < transferencia.valor) {
-    throw new Error('Saldo insuficiente na conta de origem')
-  }
+    if (error) {
+      throw new Error(`Erro ao rejeitar transferência: ${error.message}`)
+    }
 
-  const { data, error } = await supabase
-    .schema('api')
-    .rpc('create_transferencia', {
-      p_conta_origem_id: transferencia.conta_origem_id,
-      p_conta_destino_id: transferencia.conta_destino_id,
-      p_valor: transferencia.valor,
-      p_descricao: transferencia.descricao || null,
-      p_data_transferencia: transferencia.data_transferencia,
-      p_status: transferencia.status || 'pendente'
-    })
-    .single()
-
-  if (error) {
+    return data
+  } catch (error) {
+    console.error('Erro ao rejeitar transferência:', error)
     throw error
   }
+}
 
-  return data as Transferencia
+/**
+ * Criar nova transferência
+ */
+export async function createTransferencia(supabase: SupabaseClient, transferencia: any) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      throw new Error('Usuário não autenticado')
+    }
+
+    const { data, error } = await getApiRpc(
+      supabase,
+      'create_transferencia',
+      {
+        p_conta_origem_id: transferencia.conta_origem_id,
+        p_conta_destino_id: transferencia.conta_destino_id,
+        p_valor: transferencia.valor,
+        p_descricao: transferencia.descricao,
+        p_data_transferencia: transferencia.data_transferencia,
+        p_status: 'pendente'
+      }
+    )
+
+    if (error) {
+      throw new Error(`Erro ao criar transferência: ${error.message}`)
+    }
+
+    return data
+  } catch (error) {
+    console.error('Erro ao criar transferência:', error)
+    throw error
+  }
 }
 
 export async function updateTransferenciaStatus(
