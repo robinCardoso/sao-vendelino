@@ -298,7 +298,7 @@ FOR SELECT USING (
            ELSE NULL END
     )
     AND (
-      c.usuario_id = auth.uid() 
+      c.created_by = auth.uid() 
       OR EXISTS (
         SELECT 1 FROM api.user_profiles up 
         WHERE up.id = auth.uid() AND up.tipo_usuario IN ('tesoureiro', 'conselho', 'presidente')

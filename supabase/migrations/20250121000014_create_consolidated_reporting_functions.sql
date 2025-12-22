@@ -28,7 +28,7 @@ BEGIN
   WHERE c.excluido = false AND c.ativa = true
     AND (
       -- Users can see their own accounts
-      c.usuario_id = auth.uid()
+      c.created_by = auth.uid()
       OR
       -- Treasurers, council members, and presidents can see all accounts
       EXISTS (
@@ -83,7 +83,7 @@ BEGIN
     AND (p_conta_id IS NULL OR c.id = p_conta_id)
     AND (
       -- Users can see their own accounts
-      c.usuario_id = auth.uid()
+      c.created_by = auth.uid()
       OR
       -- Treasurers, council members, and presidents can see all accounts
       EXISTS (
@@ -133,7 +133,7 @@ BEGIN
         SELECT 1 FROM api.contas c 
         WHERE c.id = t.conta_origem_id 
         AND (
-          c.usuario_id = auth.uid()
+          c.created_by = auth.uid()
           OR EXISTS (
             SELECT 1 FROM api.user_profiles up 
             WHERE up.id = auth.uid() AND up.tipo_usuario IN ('tesoureiro', 'conselho', 'presidente')
@@ -158,7 +158,7 @@ BEGIN
         SELECT 1 FROM api.contas c 
         WHERE c.id = t.conta_destino_id 
         AND (
-          c.usuario_id = auth.uid()
+          c.created_by = auth.uid()
           OR EXISTS (
             SELECT 1 FROM api.user_profiles up 
             WHERE up.id = auth.uid() AND up.tipo_usuario IN ('tesoureiro', 'conselho', 'presidente')
@@ -185,7 +185,7 @@ BEGIN
     AND (p_conta_id IS NULL OR c.id = p_conta_id)
     AND (
       -- Users can see their own accounts
-      c.usuario_id = auth.uid()
+      c.created_by = auth.uid()
       OR
       -- Treasurers, council members, and presidents can see all accounts
       EXISTS (
@@ -248,7 +248,7 @@ BEGIN
       AND (p_conta_id IS NULL OR c.id = p_conta_id)
       AND (
         -- Users can see their own accounts
-        c.usuario_id = auth.uid()
+        c.created_by = auth.uid()
         OR
         -- Treasurers, council members, and presidents can see all accounts
         EXISTS (
@@ -289,7 +289,7 @@ BEGIN
       AND (p_conta_id IS NULL OR c.id = p_conta_id)
       AND (
         -- Users can see their own accounts
-        c.usuario_id = auth.uid()
+        c.created_by = auth.uid()
         OR
         -- Treasurers, council members, and presidents can see all accounts
         EXISTS (
@@ -322,7 +322,7 @@ BEGIN
     AND (p_conta_id IS NULL OR c.id = p_conta_id)
     AND (
       -- Users can see their own accounts
-      c.usuario_id = auth.uid()
+      c.created_by = auth.uid()
       OR
       -- Treasurers, council members, and presidents can see all accounts
       EXISTS (
