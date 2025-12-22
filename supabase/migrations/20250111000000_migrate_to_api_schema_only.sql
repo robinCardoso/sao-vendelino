@@ -9,6 +9,7 @@ CREATE SCHEMA IF NOT EXISTS api;
 -- Vamos criar as tabelas no api e migrar os dados
 
 -- Criar tabelas no schema api
+-- Recriar tabela contas com coluna created_by
 CREATE TABLE IF NOT EXISTS api.contas (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nome TEXT NOT NULL,
@@ -16,9 +17,13 @@ CREATE TABLE IF NOT EXISTS api.contas (
   saldo_atual DECIMAL(15, 2) DEFAULT 0.00,
   descricao TEXT,
   ativa BOOLEAN DEFAULT true,
+  created_by UUID NOT NULL REFERENCES auth.users(id),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Add index for performance
+CREATE INDEX IF NOT EXISTS idx_contas_created_by ON api.contas(created_by);
 
 CREATE TABLE IF NOT EXISTS api.transacoes (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -174,7 +179,14 @@ ALTER TABLE api.user_profiles ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Usuários autenticados podem ver contas" ON api.contas;
 CREATE POLICY "Usuários autenticados podem ver contas"
 ON api.contas FOR SELECT
-USING (auth.role() = 'authenticated');
+USING (
+  -- Users can see their own accounts or all accounts if they are treasurers/presidents/council
+  created_by = auth.uid() 
+  OR EXISTS (
+    SELECT 1 FROM api.user_profiles 
+    WHERE id = auth.uid() AND tipo_usuario IN ('tesoureiro', 'presidente', 'conselho')
+  )
+);
 
 DROP POLICY IF EXISTS "Tesoureiro e Presidente podem criar contas" ON api.contas;
 CREATE POLICY "Tesoureiro e Presidente podem criar contas"
@@ -182,6 +194,17 @@ ON api.contas FOR INSERT
 WITH CHECK (
   auth.role() = 'authenticated' AND
   EXISTS (
+    SELECT 1 FROM api.user_profiles
+    WHERE id = auth.uid() AND tipo_usuario IN ('tesoureiro', 'presidente')
+  )
+);
+
+DROP POLICY IF EXISTS "Proprietários e Tesoureiro podem atualizar contas" ON api.contas;
+CREATE POLICY "Proprietários e Tesoureiro podem atualizar contas"
+ON api.contas FOR UPDATE
+USING (
+  created_by = auth.uid() 
+  OR EXISTS (
     SELECT 1 FROM api.user_profiles
     WHERE id = auth.uid() AND tipo_usuario IN ('tesoureiro', 'presidente')
   )

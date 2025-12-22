@@ -4,7 +4,7 @@
 -- Garantir que o schema api existe
 CREATE SCHEMA IF NOT EXISTS api;
 
--- Função para criar conta (no schema public também, para garantir acesso)
+-- Função para criar conta
 CREATE OR REPLACE FUNCTION public.create_conta(
   p_nome TEXT,
   p_tipo conta_tipo,
@@ -19,6 +19,7 @@ RETURNS TABLE (
   saldo_atual DECIMAL(15, 2),
   descricao TEXT,
   ativa BOOLEAN,
+  created_by UUID,
   created_at TIMESTAMPTZ,
   updated_at TIMESTAMPTZ
 )
@@ -28,9 +29,17 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_result public.contas;
+  v_user_id UUID;
 BEGIN
-  INSERT INTO public.contas (nome, tipo, descricao, saldo_atual, ativa)
-  VALUES (p_nome, p_tipo, p_descricao, p_saldo_atual, p_ativa)
+  -- Get current user
+  v_user_id := auth.uid();
+  
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Usuário não autenticado';
+  END IF;
+  
+  INSERT INTO public.contas (nome, tipo, descricao, saldo_atual, ativa, created_by)
+  VALUES (p_nome, p_tipo, p_descricao, p_saldo_atual, p_ativa, v_user_id)
   RETURNING * INTO v_result;
   
   RETURN QUERY SELECT * FROM public.contas WHERE id = v_result.id;
@@ -52,6 +61,7 @@ RETURNS TABLE (
   saldo_atual DECIMAL(15, 2),
   descricao TEXT,
   ativa BOOLEAN,
+  created_by UUID,
   created_at TIMESTAMPTZ,
   updated_at TIMESTAMPTZ
 )
@@ -59,6 +69,8 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
+DECLARE
+  v_result public.contas;
 BEGIN
   UPDATE public.contas
   SET 
@@ -67,11 +79,45 @@ BEGIN
     descricao = COALESCE(p_descricao, descricao),
     ativa = COALESCE(p_ativa, ativa),
     updated_at = NOW()
-  WHERE id = p_id;
+  WHERE id = p_id
+  RETURNING * INTO v_result;
   
-  RETURN QUERY SELECT * FROM public.contas WHERE id = p_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Conta não encontrada';
+  END IF;
+  
+  RETURN QUERY SELECT * FROM public.contas WHERE id = v_result.id;
 END;
 $$;
+
+-- Função para excluir conta (soft delete)
+CREATE OR REPLACE FUNCTION public.delete_conta(p_id UUID)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  UPDATE public.contas
+  SET excluido = true, updated_at = NOW()
+  WHERE id = p_id;
+  
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Conta não encontrada';
+  END IF;
+  
+  RETURN true;
+END;
+$$;
+
+-- Grant necessary permissions
+GRANT EXECUTE ON FUNCTION public.create_conta TO authenticated;
+GRANT EXECUTE ON FUNCTION public.update_conta TO authenticated;
+GRANT EXECUTE ON FUNCTION public.delete_conta TO authenticated;
+
+COMMENT ON FUNCTION public.create_conta IS 'Cria uma nova conta. Usa SECURITY DEFINER para garantir acesso mesmo com RLS.';
+COMMENT ON FUNCTION public.update_conta IS 'Atualiza uma conta existente. Usa SECURITY DEFINER para garantir acesso mesmo com RLS.';
+COMMENT ON FUNCTION public.delete_conta IS 'Exclui (soft delete) uma conta existente. Usa SECURITY DEFINER para garantir acesso mesmo com RLS.';
 
 -- Função para criar transação
 CREATE OR REPLACE FUNCTION public.create_transacao(
